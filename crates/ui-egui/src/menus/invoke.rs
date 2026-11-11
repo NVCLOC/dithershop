@@ -144,6 +144,10 @@ fn invoke_early_commands(app: &mut PhotocraftApp, ctx: &egui::Context, id: &str,
     if let Some(result) = crate::panel_docking::command(app, id, params) {
         return Some(result);
     }
+    // Help › Dithershop Manual: the HTML manual installed beside the app, in the browser.
+    if id == "help.manual" {
+        return Some(crate::links::open_manual(app, ctx));
+    }
     // Help › Discord, website, GitHub, Report an Issue.
     if let Some(url) = crate::links::url_for(id) {
         return Some(Ok(crate::links::open(app, ctx, url)));
@@ -173,6 +177,10 @@ fn invoke_early_commands(app: &mut PhotocraftApp, ctx: &egui::Context, id: &str,
     }
     // Window > Timeline panel.
     if let Some(r) = crate::timeline_ui::menu(app, id, params) {
+        return Some(r);
+    }
+    // Window > Asset Search panel.
+    if let Some(r) = crate::asset_ui::menu(app, id, params) {
         return Some(r);
     }
     // Filter › Plug-ins (installed WebAssembly plug-ins, Install Plug-in…).

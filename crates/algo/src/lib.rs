@@ -21,6 +21,9 @@
 pub mod art_history;
 mod artistic;
 mod artistic_fx;
+#[path = "artistic_fx/dither_catalog.rs"]
+mod dither_catalog;
+pub use dither_catalog::{DITHER_SCREENS, DitherScreen};
 mod average;
 mod blur;
 mod blur2;
@@ -93,6 +96,8 @@ pub mod warp;
 pub mod wideangle;
 
 pub use artistic::{GALLERY_CATEGORIES, GalleryEffect, GalleryFilter, GalleryParam, GalleryParamKind};
+pub use artistic_fx::character_grid;
+pub use artistic_fx::stencil::{CHARACTER_SETS, Glyph, SHAPE_KINDS, ShapeBand, default_bands, glyph_index};
 pub use distort::MAX_WAVE_GENERATORS;
 pub use image::{Edge, Image};
 pub use params_ext::*;
@@ -642,6 +647,7 @@ impl FilterParams {
     /// area is still clipped to the selection; Average also weights its mean by that coverage.
     pub fn sizes_by_canvas(&self) -> bool {
         matches!(self, FilterParams::Average | FilterParams::Clouds { .. } | FilterParams::Fibers { .. })
+            || matches!(self, FilterParams::FilterGallery { effects } if artistic_fx::has_dither(effects))
     }
 
     /// Human-readable name.
@@ -1070,7 +1076,13 @@ pub fn working_bytes(params: &FilterParams, area: Rect, bounds: Rect, channels: 
             )
         }
     };
-    windows.saturating_add(shape_blur_bytes(params, bounds, tile, channels as u64, threads))
+    let dither = if matches!(params, FilterParams::FilterGallery { effects } if artistic_fx::has_dither(effects)) {
+        // sRGB working buffer, plus a second one for stages that sample neighboring pixels.
+        bounds.union(&area).size().area().saturating_mul(24)
+    } else {
+        0
+    };
+    windows.saturating_add(dither).saturating_add(shape_blur_bytes(params, bounds, tile, channels as u64, threads))
 }
 
 /// What Shape Blur holds beyond the float windows: each worker's f64 prefix sums over its
@@ -1117,6 +1129,18 @@ pub fn apply_tiled_with(
     ctl: &photocraft_raster::Interrupt,
 ) -> Option<Surface> {
     apply_tiled_with_impl(surface, params, area, bounds, selection, tile, extent, ctl, true)
+}
+
+/// The source window a whole-image filter reads. A dither stack samples the full extent so cells
+/// line up across tiles; `None` when that window is too large to hold.
+fn shared_window(params: &FilterParams, window: Rect, extent: Option<Rect>) -> Option<Rect> {
+    if !matches!(params, FilterParams::FilterGallery { effects } if artistic_fx::has_dither(effects)) {
+        return Some(window);
+    }
+    let window = extent.unwrap_or(window).union(&window);
+    // Preview and smart-filter replay can reach this path without the command's admission
+    // check. Keep the whole-image RGB and native windows bounded there too.
+    (window.size().area() <= 40_000_000).then_some(window)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1196,10 +1220,11 @@ fn apply_tiled_with_impl(
             return None;
         }
     }
-    let shared = (halo == Halo::Bounds).then(|| Image::read(surface, bounds.union(&area)));
+    let shared_bounds = shared_window(params, bounds.union(&area), extent)?;
+    let shared = (halo == Halo::Bounds).then(|| Image::read(surface, shared_bounds));
     // A Filter Gallery stack with a Cutout traces the whole image once; tiles only fill it in.
     let gallery = match (params, &shared) {
-        (FilterParams::FilterGallery { effects }, Some(src)) => artistic_fx::Prepared::new(effects, src, &ctx),
+        (FilterParams::FilterGallery { effects }, Some(src)) => artistic_fx::Prepared::new(effects, src, &ctx, ctl),
         _ => None,
     };
     if ctl.cancelled() {

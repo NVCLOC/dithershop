@@ -98,6 +98,50 @@ impl AuthorizedWorkspace {
         }
     }
 
+    /// Lists files and folders beneath the read roots, for agents to find their own images.
+    /// An empty `path` lists the roots themselves; otherwise `path` names a folder beneath a root
+    /// (relative, or absolute under the root's spelling), and `recursive` walks its subfolders
+    /// too. Entries carry absolute paths that `read` and `doc_open` accept. Walks the held
+    /// directory capabilities only, never follows links, and stops at `limit` entries or eight
+    /// folders deep.
+    pub fn list(&self, path: &str, recursive: bool, limit: usize) -> Result<Vec<ListEntry>, AutomationError> {
+        if self.read.is_empty() {
+            return Err(AutomationError::BadRequest(format!("{DENIED}: read authority is absent")));
+        }
+        let limit = limit.clamp(1, 20_000);
+        if path.trim().is_empty() {
+            // The read roots, then the one folder saves and exports go to.
+            let mut roots: Vec<ListEntry> =
+                self.read.iter().map(|root| ListEntry { path: root.configured_path.display().to_string(), dir: true, size: 0, role: Some("read") }).collect();
+            if let Some(write) = &self.write {
+                roots.push(ListEntry { path: write.configured_path.display().to_string(), dir: true, size: 0, role: Some("write") });
+            }
+            return Ok(roots);
+        }
+        for root in &self.read {
+            // The root folder itself, by its absolute spelling.
+            let at_root = Path::new(path).is_absolute()
+                && path_beneath_root(Path::new(path), &root.configured_path)
+                    .or_else(|| path_beneath_root(Path::new(path), &root.path))
+                    .is_some_and(|mut rest| rest.next().is_none());
+            let (dir, base) = if at_root {
+                (root.dir.try_clone().map_err(|e| file_error("list", path, e))?, root.configured_path.clone())
+            } else {
+                let Some(relative) = scoped_path(path, root)? else { continue };
+                match root.dir.open_dir(&relative) {
+                    Ok(dir) => (dir, root.configured_path.join(&relative)),
+                    Err(error) if error.kind() == std::io::ErrorKind::NotFound => continue,
+                    Err(error) => return Err(file_error("list", path, error)),
+                }
+            };
+            let mut out = Vec::new();
+            walk(&dir, &base, recursive, 0, limit, &mut out);
+            out.sort_by(|a, b| b.dir.cmp(&a.dir).then_with(|| a.path.to_lowercase().cmp(&b.path.to_lowercase())));
+            return Ok(out);
+        }
+        Err(path_error(path, "not a folder inside an automation read root"))
+    }
+
     /// Load one `.pcraft` document in directory form — the native on-disk layout — below the
     /// first matching read root. Directory opens never establish an implicit save target.
     /// `read` serves regular files only (the zip form), so a regular file at the
@@ -307,6 +351,47 @@ fn request_path(raw: &str, root: Option<&RootCapability>) -> Result<PathBuf, Aut
 
 /// An absolute prefix mismatch is a noncandidate, whereas a malformed path
 /// beneath a matching root is an error. Never turn either into a relative lookup.
+/// One file or folder found by [`AuthorizedWorkspace::list`].
+#[derive(Clone, Debug, PartialEq, serde::Serialize)]
+pub struct ListEntry {
+    pub path: String,
+    pub dir: bool,
+    pub size: u64,
+    /// On the root listing only: `read` for a folder files are opened from, `write` for the folder
+    /// every save and export goes into.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub role: Option<&'static str>,
+}
+
+const MAX_LIST_DEPTH: usize = 8;
+
+fn walk(dir: &Dir, base: &Path, recursive: bool, depth: usize, limit: usize, out: &mut Vec<ListEntry>) {
+    let Ok(entries) = dir.entries() else { return };
+    for entry in entries.flatten() {
+        if out.len() >= limit {
+            return;
+        }
+        let Ok(kind) = entry.file_type() else { continue };
+        if kind.is_symlink() {
+            continue;
+        }
+        let name = entry.file_name();
+        let path = base.join(&name);
+        if kind.is_dir() {
+            out.push(ListEntry { path: path.display().to_string(), dir: true, size: 0, role: None });
+            if recursive
+                && depth + 1 < MAX_LIST_DEPTH
+                && let Ok(child) = entry.open_dir()
+            {
+                walk(&child, &path, true, depth + 1, limit, out);
+            }
+        } else if kind.is_file() {
+            let size = entry.metadata().map(|m| m.len()).unwrap_or(0);
+            out.push(ListEntry { path: path.display().to_string(), dir: false, size, role: None });
+        }
+    }
+}
+
 fn scoped_path(raw: &str, root: &RootCapability) -> Result<Option<PathBuf>, AutomationError> {
     let path = Path::new(raw);
     if !path.is_absolute() {
@@ -461,6 +546,11 @@ pub fn authorize_engine_command(id: &str, params: &Value) -> Result<(), Automati
                 | "layer.videoLayers.newVideoLayerFromFile"
                 | "layer.videoLayers.replaceFootage"
                 | "layer.videoLayers.reloadFrame"
+                // Chooses which program Dithershop runs for video: the person's decision only.
+                | "video.ffmpeg.setPath"
+                // Which of the person's folders Asset Search lists is theirs to choose.
+                | "assets.library.setFolders"
+                | "assets.library.setSaveFolder"
         )
         || command_uses_ambient_path(id, params)
         || profile_command_may_read_ambient(id, params)
@@ -579,6 +669,8 @@ fn command_uses_ambient_path(id: &str, params: &Value) -> bool {
             params.get("path").is_some() || ["importKys", "exportKys", "summarize"].iter().any(|k| params.get(*k).and_then(|v| v.get("path")).is_some())
         }
         "plugin.reload" => true,
+        // The library source lists and reads files from the person's folders.
+        "assets.search" | "assets.place" => params.get("source").and_then(Value::as_str) == Some("library"),
         _ => false,
     }
 }
@@ -653,3 +745,42 @@ impl Drop for ExportSequence {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod list_tests {
+    use super::*;
+
+    #[test]
+    fn lists_roots_folders_and_subfolders_but_nothing_outside() {
+        let base = std::env::temp_dir().join(format!("pc-list-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let root = base.join("photos");
+        std::fs::create_dir_all(root.join("2026/july")).unwrap();
+        std::fs::write(root.join("a.jpg"), b"x").unwrap();
+        std::fs::write(root.join("2026/july/b.arw"), b"xy").unwrap();
+        let ws = AuthorizedWorkspace::with_read_roots([root.as_path()], None).unwrap();
+        let roots = ws.list("", false, 100).unwrap();
+        assert_eq!(roots.len(), 1);
+        assert!(roots[0].dir);
+        let top = ws.list(&root.display().to_string(), false, 100).unwrap();
+        let names: Vec<_> = top.iter().map(|e| Path::new(&e.path).file_name().unwrap().to_string_lossy().into_owned()).collect();
+        assert_eq!(names, ["2026", "a.jpg"], "folders first, no recursion");
+        let all = ws.list(&root.display().to_string(), true, 100).unwrap();
+        let file = all.iter().find(|e| e.path.ends_with("b.arw")).expect("subfolder file listed");
+        assert_eq!(file.size, 2);
+        // The listed path opens through the same capability.
+        assert_eq!(ws.read(&file.path).unwrap(), b"xy");
+        assert_eq!(ws.list("2026", false, 100).unwrap().len(), 1, "relative folders work too");
+        assert!(ws.list(&base.display().to_string(), false, 100).is_err(), "the parent of a root is not listable");
+        assert!(ws.list("../", false, 100).is_err());
+        assert!(ws.list(&root.display().to_string(), true, 1).unwrap().len() == 1, "limit holds");
+        // With a write root, the root listing names it so agents know where saves go.
+        let active = root.join("Active");
+        std::fs::create_dir_all(&active).unwrap();
+        let ws = AuthorizedWorkspace::with_read_roots([root.as_path()], Some(active.as_path())).unwrap();
+        let roots = ws.list("", false, 100).unwrap();
+        assert_eq!(roots.iter().map(|e| e.role).collect::<Vec<_>>(), [Some("read"), Some("write")]);
+        assert!(roots[1].path.ends_with("Active"));
+        let _ = std::fs::remove_dir_all(&base);
+    }
+}

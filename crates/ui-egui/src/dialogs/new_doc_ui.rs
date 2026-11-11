@@ -56,6 +56,20 @@ pub const CATEGORIES: &[(&str, &[Preset])] = &[
             ("iMac 24\"", 4480, 2520, 72.0),
         ],
     ),
+    // Exactly 1080 px wide: Instagram resamples any other width, which smears single-pixel dither
+    // dots. 3:4 matches the 2025 profile grid; 4:5 is the long-standing feed portrait. Stories and
+    // Reels keep text out of the top and bottom 250 px.
+    (
+        "Instagram",
+        &[
+            ("Instagram Portrait 3:4", 1080, 1440, 72.0),
+            ("Instagram Portrait 4:5", 1080, 1350, 72.0),
+            ("Instagram Square 1:1", 1080, 1080, 72.0),
+            ("Instagram Landscape 1.91:1", 1080, 566, 72.0),
+            ("Instagram Story / Reel 9:16", 1080, 1920, 72.0),
+            ("Instagram Profile Picture", 320, 320, 72.0),
+        ],
+    ),
     (
         "Mobile",
         &[

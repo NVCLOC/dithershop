@@ -56,6 +56,8 @@ mod adjust_params;
 pub mod align_cmds;
 pub mod analysis_cmds;
 pub mod artboard_cmds;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod asset_cmds;
 pub mod atn_cmds;
 pub mod automate_cmds;
 pub mod background_cmds;
@@ -84,6 +86,8 @@ pub mod export_preset_cmds;
 pub mod exr_cmds;
 pub mod extra_cmds;
 pub mod face_cmds;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod ffmpeg;
 pub mod file_cmds;
 pub mod fill_cmds;
 pub mod fill_key_cmds;
@@ -1345,6 +1349,10 @@ fn build() -> Vec<CommandSpec> {
     v.extend(crate::filters_ext::specs());
     v.extend(crate::color_to_alpha_cmds::specs());
     v.extend(crate::gallery_cmds::specs());
+    #[cfg(not(target_arch = "wasm32"))]
+    v.extend(crate::ffmpeg::specs());
+    #[cfg(not(target_arch = "wasm32"))]
+    v.extend(crate::asset_cmds::specs());
     v.extend(crate::gradient_fill_cmds::specs());
     v.extend(crate::solid_fill_cmds::specs());
     v.extend(crate::pattern_fill_cmds::specs());

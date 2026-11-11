@@ -6,16 +6,9 @@ use serde_json::{Value, json};
 
 use crate::PhotocraftApp;
 
-pub const DISCORD: &str = "https://discord.gg/artcraft";
-pub const ARTCRAFT_WEBSITE: &str = "https://getartcraft.com";
-pub const APP_PAGE: &str = "https://getartcraft.com/apps/photocraft";
-pub const TUTORIALS: &str = "https://getartcraft.com/tutorials";
-pub const GITHUB: &str = "https://github.com/storytold/photocraft";
-pub const ISSUES: &str = "https://github.com/storytold/photocraft/issues";
-
-/// Help-menu link commands: (id, url). Labels live in `menus::UI_COMMANDS`.
-pub const COMMANDS: &[(&str, &str)] =
-    &[("help.discord", DISCORD), ("help.website", APP_PAGE), ("help.artcraftWebsite", ARTCRAFT_WEBSITE), ("help.github", GITHUB), ("help.reportIssue", ISSUES)];
+/// Help-menu web link commands: (id, url). Dithershop keeps no web links in its Help menu (only
+/// the bundled manual), so this is empty; `url_for` still answers for the menu router.
+pub const COMMANDS: &[(&str, &str)] = &[];
 
 pub fn url_for(id: &str) -> Option<&'static str> {
     COMMANDS.iter().find(|c| c.0 == id).map(|c| c.1)
@@ -33,40 +26,39 @@ pub fn open(app: &mut PhotocraftApp, ctx: &egui::Context, url: &str) -> Value {
     json!({"url": url})
 }
 
-/// The prominent "Join us on Discord" button.
-pub fn discord_button(app: &mut PhotocraftApp, ui: &mut egui::Ui, min_width: f32) -> egui::Response {
-    let r = crate::widgets::primary_button(ui, tl!("Join us on Discord"), min_width).on_hover_text(DISCORD);
-    if r.clicked() {
-        open(app, ui.ctx(), DISCORD);
-    }
-    r
+/// Help › Dithershop Manual: opens `manual/index.html` from beside the executable (installed), or
+/// from the repository's `dist/manual` when running a development build from `target/<profile>`.
+pub fn open_manual(app: &mut PhotocraftApp, ctx: &egui::Context) -> Result<Value, String> {
+    let page = manual_page().ok_or("The manual isn't installed. Reinstall Dithershop, or build it with docs/manual/tools/build.py.")?;
+    Ok(open(app, ctx, &file_url(&page)))
 }
 
-/// "PhotoCraft website · GitHub · ArtCraft" as links, centred. Clicks route through [`open`] (the
-/// platform browser service) rather than `ui.hyperlink_to`, which uses the unreliable `ctx.open_url`.
-pub fn link_row(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
-    let t = crate::theme::Tokens::get(ui.ctx());
-    let links = [(tl!("PhotoCraft website"), APP_PAGE), (tl!("GitHub"), GITHUB), (tl!("ArtCraft"), ARTCRAFT_WEBSITE)];
-    let font = egui::FontId::proportional(12.5);
-    let sep = "  ·  ";
-    let width: f32 = links.iter().map(|(l, _)| ui.painter().layout_no_wrap((*l).into(), font.clone(), t.text).size().x).sum::<f32>()
-        + 2.0 * ui.painter().layout_no_wrap(sep.into(), font.clone(), t.text).size().x;
-    let mut clicked: Option<&str> = None;
-    ui.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = 0.0;
-        ui.add_space(((ui.available_width() - width) / 2.0).max(0.0));
-        for (i, (label, url)) in links.iter().enumerate() {
-            if i > 0 {
-                ui.label(egui::RichText::new(sep).font(font.clone()).color(t.text_faint));
-            }
-            if ui.link(egui::RichText::new(*label).font(font.clone()).color(t.accent)).on_hover_text(*url).clicked() {
-                clicked = Some(url);
-            }
-        }
-    });
-    if let Some(url) = clicked {
-        open(app, ui.ctx(), url);
-    }
+#[cfg(not(target_arch = "wasm32"))]
+fn manual_page() -> Option<std::path::PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    let dir = exe.parent()?;
+    let candidates = [dir.join("manual"), dir.join("../../dist/manual")];
+    candidates.iter().map(|d| d.join("index.html")).find(|p| p.is_file()).and_then(|p| p.canonicalize().ok())
+}
+
+#[cfg(target_arch = "wasm32")]
+fn manual_page() -> Option<std::path::PathBuf> {
+    None
+}
+
+/// A `file:` URL for a local path, with spaces and other unsafe characters escaped.
+fn file_url(path: &std::path::Path) -> String {
+    let text = path.to_string_lossy().replace('\\', "/");
+    // Windows verbatim paths (`\\?\C:\…` from canonicalize) start with `//?/`.
+    let text = text.trim_start_matches("//?/").trim_start_matches("/?/");
+    let encoded: String = text
+        .bytes()
+        .map(|b| match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'/' | b':' | b'.' | b'-' | b'_' | b'~' => (b as char).to_string(),
+            _ => format!("%{b:02X}"),
+        })
+        .collect();
+    if encoded.starts_with('/') { format!("file://{encoded}") } else { format!("file:///{encoded}") }
 }
 
 #[cfg(test)]
@@ -75,8 +67,8 @@ mod tests {
 
     #[test]
     fn links_open_through_the_platform_service() {
-        // Issue #14: links (Help menu, Discord button, start-page links) must open in the browser.
-        // They route through the `open_url` service rather than the unreliable `ctx.open_url`.
+        // Issue #14: links must open in the browser through the `open_url` service rather than
+        // the unreliable `ctx.open_url`.
         use std::sync::{Arc, Mutex};
         let opened: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
         let rec = opened.clone();
@@ -89,51 +81,30 @@ mod tests {
         };
         let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), services);
         let ctx = egui::Context::default();
-        // Every Help-menu link id reaches the service with its URL.
-        for (id, url) in COMMANDS {
-            crate::menus::invoke(&mut app, &ctx, id, json!({})).unwrap();
-            assert_eq!(opened.lock().unwrap().last().map(String::as_str), Some(*url), "{id}");
-        }
-        // The direct open() helper (Discord button / start-page links) also uses it.
-        open(&mut app, &ctx, DISCORD);
-        assert_eq!(opened.lock().unwrap().last().map(String::as_str), Some(DISCORD));
+        open(&mut app, &ctx, "https://example.com/");
+        assert_eq!(opened.lock().unwrap().last().map(String::as_str), Some("https://example.com/"));
+        assert_eq!(app.ui.status, "Opened https://example.com/");
     }
 
     #[test]
-    fn help_menu_lists_links_then_separator_then_system_info_and_about() {
+    fn help_menu_has_the_manual_and_no_web_links() {
         let app = PhotocraftApp::new(photocraft_engine::Session::new(), Default::default());
         let help: Vec<String> = crate::menus::menu_items(&app).into_iter().filter(|i| i.path == ["Help"]).map(|i| i.id).collect();
-        assert_eq!(
-            help,
-            [
-                "help.discord",
-                "help.website",
-                "help.artcraftWebsite",
-                "help.github",
-                "help.reportIssue",
-                "help.checkForUpdates",
-                "---",
-                "help.systemInfo",
-                "help.about"
-            ]
-        );
-        for (id, _) in COMMANDS {
-            assert!(crate::menus::is_live(id) && crate::menus::is_enabled(&app, id), "{id}");
+        assert_eq!(help.first().map(String::as_str), Some("help.manual"));
+        assert!(help.iter().any(|i| i == "help.about") && help.iter().any(|i| i == "help.systemInfo"), "{help:?}");
+        for gone in ["help.discord", "help.website", "help.artcraftWebsite", "help.github", "help.reportIssue"] {
+            assert!(!help.iter().any(|i| i == gone), "{gone} should be gone: {help:?}");
         }
+        assert!(url_for("help.discord").is_none());
     }
+}
 
+#[cfg(test)]
+mod manual_tests {
     #[test]
-    fn link_commands_open_their_urls() {
-        let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), Default::default());
-        let ctx = egui::Context::default();
-        for (id, url) in [
-            ("help.discord", "https://discord.gg/artcraft"),
-            ("help.website", "https://getartcraft.com/apps/photocraft"),
-            ("help.github", "https://github.com/storytold/photocraft"),
-        ] {
-            let r = crate::menus::invoke(&mut app, &ctx, id, serde_json::json!({})).unwrap();
-            assert_eq!(r["url"], url);
-            assert_eq!(app.ui.status, format!("Opened {url}"));
-        }
+    fn manual_paths_become_file_urls() {
+        let url = super::file_url(std::path::Path::new(r"\?\C:\Users\A B\AppData\Local\Programs\Dithershop\manual\index.html"));
+        assert_eq!(url, "file:///C:/Users/A%20B/AppData/Local/Programs/Dithershop/manual/index.html");
+        assert_eq!(super::file_url(std::path::Path::new("/opt/dithershop/manual/index.html")), "file:///opt/dithershop/manual/index.html");
     }
 }

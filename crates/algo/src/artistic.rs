@@ -12,7 +12,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 macro_rules! gallery {
-    ($( $v:ident = $key:literal, $name:literal, $cat:literal, $doc:literal; )*) => {
+    ($( $v:ident = $key:literal, $name:literal, $cat:literal, $doc:expr; )*) => {
         /// One Filter Gallery filter.
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
         #[serde(rename_all = "camelCase")]
@@ -89,10 +89,24 @@ gallery! {
     Patchwork = "patchwork", "Patchwork", "Texture", r#"{"squareSize":0..10=4,"relief":0..25=8}"#;
     StainedGlass = "stainedGlass", "Stained Glass", "Texture", r#"{"cellSize":2..50=10,"borderThickness":1..20=4,"lightIntensity":0..10=3,"foreground":json}"#;
     Texturizer = "texturizer", "Texturizer", "Texture", r#"{"texture":"canvas|brick|burlap|sandstone","scaling":50..200=100,"relief":0..50=4,"light":"top|topRight|right|bottomRight|bottom|bottomLeft|left|topLeft","invert":bool}"#;
+    PaletteDither = "paletteDither", "Palette Dither", "Dither", crate::dither_catalog::PALETTE_DITHER_PARAMS;
+    SignalLines = "signalLines", "Scanlines", "Dither", r#"{"spacing":2..32=4,"strength":0..100=32}"#;
+    ChannelSplit = "channelSplit", "RGB Split", "Dither", r#"{"distance":0..64=3,"angle":0..360=0,"strength":0..100=100}"#;
+    BlockCompression = "blockCompression", "Block Compression", "Dither", r#"{"strength":0..100=70}"#;
+    Bloom = "phosphorBloom", "Phosphor Bloom", "Dither", r#"{"threshold":0..100=62,"radius":1..24=6,"strength":0..200=120}"#;
+    SoftFocus = "softFocus", "Soft Focus", "Dither", r#"{"radius":1..24=4}"#;
+    DetailBoost = "detailBoost", "Detail Boost", "Dither", r#"{"radius":1..24=4,"strength":0..200=80}"#;
+    InkBleed = "inkBleed", "Ink Bleed", "Dither", r#"{"threshold":0..100=48,"radius":1..24=4,"strength":0..100=75}"#;
+    SignalTear = "signalTear", "Signal Tear", "Dither", r#"{"spacing":1..64=8,"distance":0..64=12,"strength":0..100=100,"seed":0..65535=1}"#;
+    ShapeScreen = "shapeScreen", "Shape Screen", "Dither", r#"{"cellSize":4..64=12,"seed":0..65535=1,"transparentBackground":bool,"bands":json,"background":json}"#;
+    CharacterScreen = "characterScreen", "Character Screen", "Dither", r#"{"cellSize":4..64=12,"depth":2..128=128,"offset":-128..128=0,"useSourceColor":bool,"transparentBackground":bool,"characters":json,"foreground":json,"background":json,"palette":json}"#;
+    CharacterGlow = "characterGlow", "Character Glow", "Dither", r#"{"radius":1..24=4,"strength":0..200=85,"foreground":json}"#;
+    Glow = "glow", "Glow", "Dither", r#"{"threshold":0..100=35,"radius":1..160=18,"strength":0..800=120,"octaves":1..3=3,"tint":0..100=0,"hue":0..360=215,"blend":"screen|add"}"#;
+    LightOrbs = "lightOrbs", "Light Orbs", "Dither", r#"{"density":0..100=45,"spacing":16..400=60,"size":1..80=7,"variation":0..100=60,"glow":0..200=110,"spread":1..8=4,"threshold":0..100=35,"tint":0..100=70,"hue":0..360=215,"seed":0..65535=1}"#;
 }
 
 /// The gallery's folders, in order.
-pub const GALLERY_CATEGORIES: [&str; 6] = ["Artistic", "Brush Strokes", "Distort", "Sketch", "Stylize", "Texture"];
+pub const GALLERY_CATEGORIES: [&str; 7] = ["Artistic", "Brush Strokes", "Distort", "Sketch", "Stylize", "Texture", "Dither"];
 
 /// One parameter of a gallery filter.
 #[derive(Clone, Debug, PartialEq)]
@@ -115,6 +129,45 @@ pub struct GalleryParam {
 }
 
 impl GalleryFilter {
+    /// Stack effects exposed by Dither Studio in picker order.
+    pub const DITHER_EFFECTS: &'static [Self] = &[
+        Self::HalftonePattern,
+        Self::SignalLines,
+        Self::ChannelSplit,
+        Self::DiffuseGlow,
+        Self::FilmGrain,
+        Self::GlowingEdges,
+        Self::BlockCompression,
+        Self::Bloom,
+        Self::SoftFocus,
+        Self::DetailBoost,
+        Self::InkBleed,
+        Self::SignalTear,
+        Self::Grain,
+        Self::MosaicTiles,
+        Self::PosterEdges,
+        Self::Texturizer,
+        Self::Patchwork,
+        Self::StainedGlass,
+        Self::Stamp,
+        Self::Spatter,
+        Self::Glass,
+        Self::OceanRipple,
+        Self::GraphicPen,
+        Self::Photocopy,
+        Self::Reticulation,
+        Self::TornEdges,
+        Self::WaterPaper,
+        Self::AccentedEdges,
+        Self::Cutout,
+        Self::ShapeScreen,
+        Self::CharacterScreen,
+        Self::CharacterGlow,
+        Self::Glow,
+        Self::LightOrbs,
+        Self::NeonGlow,
+    ];
+
     /// Looks a filter up by key (`coloredPencil`), command id or display name.
     pub fn from_key(k: &str) -> Option<GalleryFilter> {
         let k = k.strip_prefix("filter.gallery.").unwrap_or(k);
@@ -173,6 +226,15 @@ pub struct GalleryEffect {
     pub background: [f32; 4],
     #[serde(default = "neon")]
     pub color: [f32; 4],
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub palette: Vec<[u8; 3]>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bands: Vec<crate::ShapeBand>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub glyphs: Vec<crate::Glyph>,
+    /// Palette Dither's drawn bend curve: points `[x 0..1, y -1..1]` sorted by x.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bend: Vec<[f32; 2]>,
 }
 
 fn black() -> [f32; 4] {
@@ -197,7 +259,7 @@ impl GalleryEffect {
             };
             values.insert(p.key.to_string(), v);
         }
-        GalleryEffect { filter, values, foreground: black(), background: white(), color: neon() }
+        GalleryEffect { filter, values, foreground: black(), background: white(), color: neon(), palette: Vec::new(), bands: Vec::new(), glyphs: Vec::new(), bend: Vec::new() }
     }
 
     /// Sets a numeric value (clamped to its range), a choice by index, or a bool.

@@ -1023,6 +1023,13 @@ pub struct PlugIns {
     pub show_extension_panels: bool,
     pub allow_scripts_to_connect: bool,
     pub generator_enabled: bool,
+    /// The FFmpeg executable chosen for video import and MP4 export (empty: search `PATH`).
+    pub ffmpeg_path: String,
+    /// Folders Asset Search lists as the user's library.
+    pub asset_folders: Vec<String>,
+    /// Where every asset placed from an online Asset Search source is also kept, for reuse (empty:
+    /// not kept). Searched as part of the library too.
+    pub asset_save_folder: String,
 }
 
 impl Default for PlugIns {
@@ -1033,6 +1040,9 @@ impl Default for PlugIns {
             show_extension_panels: true,
             allow_scripts_to_connect: false,
             generator_enabled: false,
+            ffmpeg_path: String::new(),
+            asset_folders: Vec::new(),
+            asset_save_folder: String::new(),
         }
     }
 }

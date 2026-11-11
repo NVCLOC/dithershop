@@ -479,6 +479,9 @@ pub struct UiState {
     #[serde(default)]
     pub analysis: crate::analysis_ui::AnalysisUi,
     pub timeline: crate::timeline_ui::TimelineUi,
+    /// Window › Asset Search (see `asset_ui`).
+    #[serde(default)]
+    pub assets: crate::asset_ui::AssetUi,
     /// Slice and Slice Select tools (see `slice_ui`).
     #[serde(default)]
     pub slices: crate::slice_ui::SliceUi,
@@ -664,6 +667,7 @@ impl Default for UiState {
             type_panels: Default::default(),
             analysis: Default::default(),
             timeline: Default::default(),
+            assets: Default::default(),
             slices: Default::default(),
             frame_tool: Default::default(),
             task_bar_shown: None,

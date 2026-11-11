@@ -106,12 +106,31 @@ fn gallery_validates_and_lists() {
     let too_many: Vec<_> = (0..33).map(|_| json!({"filter": "coloredPencil"})).collect();
     assert!(s.execute("filter.filterGallery", json!({"effects": too_many})).is_err());
     let list = s.execute("filter.filterGallery", json!({"list": true})).unwrap();
-    assert_eq!(list["filters"].as_array().unwrap().len(), 47);
-    assert_eq!(list["categories"].as_array().unwrap().len(), 6);
+    assert_eq!(list["filters"].as_array().unwrap().len(), GalleryFilter::ALL.len());
+    assert_eq!(list["categories"].as_array().unwrap().len(), 7);
     // Param values clamp to Photoshop's ranges; choices accept names.
     let e = effect_from_json(GalleryFilter::GraphicPen, &json!({"strokeLength": 99, "strokeDirection": "vertical"}), &Value::Null);
     assert_eq!(e.get("strokeLength"), 15.0);
     assert_eq!(e.choice("strokeDirection"), "vertical");
+}
+
+#[test]
+fn dither_preserves_alpha_and_produces_the_requested_inks() {
+    let mut s = session(8, "rgb");
+    let before = pixels(&s);
+    let settings = json!({"effects":[{"filter":"paletteDither","params":{"algorithm":"atkinson","cellSize":3,"palette":["#150040","#e7e3ae"]}}]});
+    s.execute("filter.ditherStudio", settings).unwrap();
+    let after = pixels(&s);
+    assert_ne!(before, after);
+    let inks = [[21, 0, 64], [231, 227, 174]];
+    for (src, dst) in before.as_chunks::<4>().0.iter().zip(after.as_chunks::<4>().0) {
+        assert_eq!(src[3], dst[3]);
+        assert!(inks.iter().any(|ink| dst.iter().zip(ink).all(|(v, c)| (*v * 255.0 - *c as f32).abs() < 0.51)));
+    }
+    s.execute("edit.undo", json!({})).unwrap();
+    assert_eq!(before, pixels(&s));
+    assert!(s.execute("filter.gallery.paletteDither", json!({"palette": ["#000000", "#broken"]})).is_err());
+    assert_eq!(before, pixels(&s));
 }
 
 #[test]

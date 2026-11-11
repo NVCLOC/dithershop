@@ -1,0 +1,8112 @@
+{
+ "menus": [
+  {
+   "path": [
+    "File"
+   ],
+   "label": "New\u2026",
+   "shortcut": "Cmd+N",
+   "id": "file.new"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "Open\u2026",
+   "shortcut": "Cmd+O",
+   "id": "file.open"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "Open As\u2026",
+   "shortcut": "Cmd+Alt+Shift+O",
+   "id": "file.openAs"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "Open as Smart Object\u2026",
+   "shortcut": null,
+   "id": "file.openAsSmartObject"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "Open EXR Parts\u2026",
+   "shortcut": null,
+   "id": "file.openExrParts"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "Open Video\u2026",
+   "shortcut": null,
+   "id": "file.video.open"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "Close",
+   "shortcut": "Cmd+W",
+   "id": "file.close"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "Close All",
+   "shortcut": "Cmd+Alt+W",
+   "id": "file.closeAll"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "Close Others",
+   "shortcut": "Cmd+Alt+P",
+   "id": "file.closeOthers"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "Save",
+   "shortcut": "Cmd+S",
+   "id": "file.save"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "Save As\u2026",
+   "shortcut": "Cmd+Shift+S",
+   "id": "file.saveAs"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "Save a Copy\u2026",
+   "shortcut": "Cmd+Alt+S",
+   "id": "file.saveACopy"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "Revert",
+   "shortcut": "F12",
+   "id": "file.revert"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "File",
+    "Export"
+   ],
+   "label": "Quick Export as PNG",
+   "shortcut": null,
+   "id": "file.export.quickExportAsPng"
+  },
+  {
+   "path": [
+    "File",
+    "Export"
+   ],
+   "label": "Export As\u2026",
+   "shortcut": "Cmd+Alt+Shift+W",
+   "id": "file.export.exportAs"
+  },
+  {
+   "path": [
+    "File",
+    "Export"
+   ],
+   "label": "Export Preferences\u2026",
+   "shortcut": null,
+   "id": "file.export.exportPreferences"
+  },
+  {
+   "path": [
+    "File",
+    "Export"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "File",
+    "Export"
+   ],
+   "label": "Save for Web (Legacy)\u2026",
+   "shortcut": "Cmd+Alt+Shift+S",
+   "id": "file.export.saveForWebLegacy"
+  },
+  {
+   "path": [
+    "File",
+    "Export"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "File",
+    "Export"
+   ],
+   "label": "Artboards to Files\u2026",
+   "shortcut": null,
+   "id": "file.export.artboardsToFiles"
+  },
+  {
+   "path": [
+    "File",
+    "Export"
+   ],
+   "label": "Artboards to PDF\u2026",
+   "shortcut": null,
+   "id": "file.export.artboardsToPdf"
+  },
+  {
+   "path": [
+    "File",
+    "Export"
+   ],
+   "label": "Layers to Files\u2026",
+   "shortcut": null,
+   "id": "file.export.layersToFiles"
+  },
+  {
+   "path": [
+    "File",
+    "Export"
+   ],
+   "label": "Layer Comps to Files\u2026",
+   "shortcut": null,
+   "id": "file.export.layerCompsToFiles"
+  },
+  {
+   "path": [
+    "File",
+    "Export"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "File",
+    "Export"
+   ],
+   "label": "Color Lookup Tables\u2026",
+   "shortcut": null,
+   "id": "file.export.colorLookupTables"
+  },
+  {
+   "path": [
+    "File",
+    "Export"
+   ],
+   "label": "Data Sets as Files\u2026",
+   "shortcut": null,
+   "id": "file.export.dataSetsAsFiles"
+  },
+  {
+   "path": [
+    "File",
+    "Export"
+   ],
+   "label": "Paths to Illustrator\u2026",
+   "shortcut": null,
+   "id": "file.export.pathsToIllustrator"
+  },
+  {
+   "path": [
+    "File",
+    "Export"
+   ],
+   "label": "Render Video\u2026",
+   "shortcut": null,
+   "id": "file.export.renderVideo"
+  },
+  {
+   "path": [
+    "File",
+    "Generate"
+   ],
+   "label": "Image Assets",
+   "shortcut": null,
+   "id": "file.generate.imageAssets"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "Place Embedded\u2026",
+   "shortcut": null,
+   "id": "file.placeEmbedded"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "Place Linked\u2026",
+   "shortcut": null,
+   "id": "file.placeLinked"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "Package\u2026",
+   "shortcut": null,
+   "id": "file.package"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "File",
+    "Automate"
+   ],
+   "label": "Batch\u2026",
+   "shortcut": null,
+   "id": "file.automate.batch"
+  },
+  {
+   "path": [
+    "File",
+    "Automate"
+   ],
+   "label": "Create Droplet\u2026",
+   "shortcut": null,
+   "id": "file.automate.createDroplet"
+  },
+  {
+   "path": [
+    "File",
+    "Automate"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "File",
+    "Automate"
+   ],
+   "label": "Crop and Straighten Photos",
+   "shortcut": null,
+   "id": "file.automate.cropAndStraightenPhotos"
+  },
+  {
+   "path": [
+    "File",
+    "Automate"
+   ],
+   "label": "Contact Sheet II\u2026",
+   "shortcut": null,
+   "id": "file.automate.contactSheetII"
+  },
+  {
+   "path": [
+    "File",
+    "Automate"
+   ],
+   "label": "Conditional Mode Change\u2026",
+   "shortcut": null,
+   "id": "file.automate.conditionalModeChange"
+  },
+  {
+   "path": [
+    "File",
+    "Automate"
+   ],
+   "label": "Fit Image\u2026",
+   "shortcut": null,
+   "id": "file.automate.fitImage"
+  },
+  {
+   "path": [
+    "File",
+    "Automate"
+   ],
+   "label": "Lens Correction\u2026",
+   "shortcut": null,
+   "id": "file.automate.lensCorrection"
+  },
+  {
+   "path": [
+    "File",
+    "Automate"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "File",
+    "Automate"
+   ],
+   "label": "Merge to HDR Pro\u2026",
+   "shortcut": null,
+   "id": "file.automate.mergeToHdrPro"
+  },
+  {
+   "path": [
+    "File",
+    "Automate"
+   ],
+   "label": "Photomerge\u2026",
+   "shortcut": null,
+   "id": "file.automate.photomerge"
+  },
+  {
+   "path": [
+    "File",
+    "Scripts"
+   ],
+   "label": "Image Processor\u2026",
+   "shortcut": null,
+   "id": "file.scripts.imageProcessor"
+  },
+  {
+   "path": [
+    "File",
+    "Scripts"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "File",
+    "Scripts"
+   ],
+   "label": "Delete All Empty Layers",
+   "shortcut": null,
+   "id": "file.scripts.deleteAllEmptyLayers"
+  },
+  {
+   "path": [
+    "File",
+    "Scripts"
+   ],
+   "label": "Flatten All Layer Effects",
+   "shortcut": null,
+   "id": "file.scripts.flattenAllLayerEffects"
+  },
+  {
+   "path": [
+    "File",
+    "Scripts"
+   ],
+   "label": "Flatten All Masks",
+   "shortcut": null,
+   "id": "file.scripts.flattenAllMasks"
+  },
+  {
+   "path": [
+    "File",
+    "Scripts"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "File",
+    "Scripts"
+   ],
+   "label": "Script Events Manager\u2026",
+   "shortcut": null,
+   "id": "file.scripts.scriptEventsManager"
+  },
+  {
+   "path": [
+    "File",
+    "Scripts"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "File",
+    "Scripts"
+   ],
+   "label": "Load Files into Stack\u2026",
+   "shortcut": null,
+   "id": "file.scripts.loadFilesIntoStack"
+  },
+  {
+   "path": [
+    "File",
+    "Scripts"
+   ],
+   "label": "Statistics\u2026",
+   "shortcut": null,
+   "id": "file.scripts.statistics"
+  },
+  {
+   "path": [
+    "File",
+    "Scripts"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "File",
+    "Scripts"
+   ],
+   "label": "Browse\u2026",
+   "shortcut": null,
+   "id": "file.scripts.browse"
+  },
+  {
+   "path": [
+    "File",
+    "Import"
+   ],
+   "label": "Variable Data Sets\u2026",
+   "shortcut": null,
+   "id": "file.import.variableDataSets"
+  },
+  {
+   "path": [
+    "File",
+    "Import"
+   ],
+   "label": "Video Frames to Layers\u2026",
+   "shortcut": null,
+   "id": "file.import.videoFramesToLayers"
+  },
+  {
+   "path": [
+    "File",
+    "Import"
+   ],
+   "label": "Notes\u2026",
+   "shortcut": null,
+   "id": "file.import.notes"
+  },
+  {
+   "path": [
+    "File",
+    "Import"
+   ],
+   "label": "WIA Support\u2026",
+   "shortcut": null,
+   "id": "file.import.wiaSupport"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "File Info\u2026",
+   "shortcut": "Cmd+Alt+Shift+I",
+   "id": "file.fileInfo"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "Print\u2026",
+   "shortcut": "Cmd+P",
+   "id": "file.print"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "Print One Copy",
+   "shortcut": "Cmd+Alt+Shift+P",
+   "id": "file.printOneCopy"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "Exit",
+   "shortcut": "Cmd+Q",
+   "id": "file.exit"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Undo",
+   "shortcut": null,
+   "id": "edit.undo"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Redo",
+   "shortcut": null,
+   "id": "edit.redo"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Toggle Last State",
+   "shortcut": "Cmd+Alt+Z",
+   "id": "edit.toggleLastState"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Fade\u2026",
+   "shortcut": "Cmd+Shift+F",
+   "id": "edit.fade"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Cut",
+   "shortcut": null,
+   "id": "edit.cut"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Copy",
+   "shortcut": null,
+   "id": "edit.copy"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Copy Merged",
+   "shortcut": "Cmd+Shift+C",
+   "id": "edit.copyMerged"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Paste",
+   "shortcut": null,
+   "id": "edit.paste"
+  },
+  {
+   "path": [
+    "Edit",
+    "Paste Special"
+   ],
+   "label": "Paste in Place",
+   "shortcut": "Cmd+Shift+V",
+   "id": "edit.pasteSpecial.pasteInPlace"
+  },
+  {
+   "path": [
+    "Edit",
+    "Paste Special"
+   ],
+   "label": "Paste Into",
+   "shortcut": "Cmd+Alt+Shift+V",
+   "id": "edit.pasteSpecial.pasteInto"
+  },
+  {
+   "path": [
+    "Edit",
+    "Paste Special"
+   ],
+   "label": "Paste Outside",
+   "shortcut": null,
+   "id": "edit.pasteSpecial.pasteOutside"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Clear",
+   "shortcut": null,
+   "id": "edit.clear"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Search\u2026",
+   "shortcut": "Cmd+F",
+   "id": "edit.search"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Check Spelling\u2026",
+   "shortcut": null,
+   "id": "edit.checkSpelling"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Find and Replace Text\u2026",
+   "shortcut": null,
+   "id": "edit.findAndReplaceText"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Fill\u2026",
+   "shortcut": "Shift+F5",
+   "id": "edit.fill"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Stroke\u2026",
+   "shortcut": null,
+   "id": "edit.stroke"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Content-Aware Fill\u2026",
+   "shortcut": null,
+   "id": "edit.contentAwareFill"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Content-Aware Scale",
+   "shortcut": "Cmd+Alt+Shift+C",
+   "id": "edit.contentAwareScale"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Puppet Warp",
+   "shortcut": null,
+   "id": "edit.puppetWarp"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Perspective Warp",
+   "shortcut": null,
+   "id": "edit.perspectiveWarp"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Free Transform",
+   "shortcut": "Cmd+T",
+   "id": "edit.freeTransform"
+  },
+  {
+   "path": [
+    "Edit",
+    "Transform"
+   ],
+   "label": "Again",
+   "shortcut": "Cmd+Shift+T",
+   "id": "edit.transform.again"
+  },
+  {
+   "path": [
+    "Edit",
+    "Transform"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Edit",
+    "Transform"
+   ],
+   "label": "Scale",
+   "shortcut": null,
+   "id": "edit.transform.scale"
+  },
+  {
+   "path": [
+    "Edit",
+    "Transform"
+   ],
+   "label": "Rotate",
+   "shortcut": null,
+   "id": "edit.transform.rotate"
+  },
+  {
+   "path": [
+    "Edit",
+    "Transform"
+   ],
+   "label": "Skew",
+   "shortcut": null,
+   "id": "edit.transform.skew"
+  },
+  {
+   "path": [
+    "Edit",
+    "Transform"
+   ],
+   "label": "Distort",
+   "shortcut": null,
+   "id": "edit.transform.distort"
+  },
+  {
+   "path": [
+    "Edit",
+    "Transform"
+   ],
+   "label": "Perspective",
+   "shortcut": null,
+   "id": "edit.transform.perspective"
+  },
+  {
+   "path": [
+    "Edit",
+    "Transform"
+   ],
+   "label": "Warp",
+   "shortcut": null,
+   "id": "edit.transform.warp"
+  },
+  {
+   "path": [
+    "Edit",
+    "Transform"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Edit",
+    "Transform"
+   ],
+   "label": "Split Warp Horizontally",
+   "shortcut": null,
+   "id": "edit.transform.splitWarpHorizontally"
+  },
+  {
+   "path": [
+    "Edit",
+    "Transform"
+   ],
+   "label": "Split Warp Vertically",
+   "shortcut": null,
+   "id": "edit.transform.splitWarpVertically"
+  },
+  {
+   "path": [
+    "Edit",
+    "Transform"
+   ],
+   "label": "Split Warp Crosswise",
+   "shortcut": null,
+   "id": "edit.transform.splitWarpCrosswise"
+  },
+  {
+   "path": [
+    "Edit",
+    "Transform"
+   ],
+   "label": "Remove Warp Split",
+   "shortcut": null,
+   "id": "edit.transform.removeWarpSplit"
+  },
+  {
+   "path": [
+    "Edit",
+    "Transform"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Edit",
+    "Transform"
+   ],
+   "label": "Rotate 180\u00b0",
+   "shortcut": null,
+   "id": "edit.transform.rotate180"
+  },
+  {
+   "path": [
+    "Edit",
+    "Transform"
+   ],
+   "label": "Rotate 90\u00b0 Clockwise",
+   "shortcut": null,
+   "id": "edit.transform.rotate90Cw"
+  },
+  {
+   "path": [
+    "Edit",
+    "Transform"
+   ],
+   "label": "Rotate 90\u00b0 Counter Clockwise",
+   "shortcut": null,
+   "id": "edit.transform.rotate90Ccw"
+  },
+  {
+   "path": [
+    "Edit",
+    "Transform"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Edit",
+    "Transform"
+   ],
+   "label": "Flip Horizontal",
+   "shortcut": null,
+   "id": "edit.transform.flipHorizontal"
+  },
+  {
+   "path": [
+    "Edit",
+    "Transform"
+   ],
+   "label": "Flip Vertical",
+   "shortcut": null,
+   "id": "edit.transform.flipVertical"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Auto-Align Layers\u2026",
+   "shortcut": null,
+   "id": "edit.autoAlignLayers"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Auto-Blend Layers\u2026",
+   "shortcut": null,
+   "id": "edit.autoBlendLayers"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Define Brush Preset\u2026",
+   "shortcut": null,
+   "id": "edit.defineBrushPreset"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Define Pattern\u2026",
+   "shortcut": null,
+   "id": "edit.definePattern"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Define Custom Shape\u2026",
+   "shortcut": null,
+   "id": "edit.defineCustomShape"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Edit",
+    "Purge"
+   ],
+   "label": "Undo",
+   "shortcut": null,
+   "id": "edit.purge.undo"
+  },
+  {
+   "path": [
+    "Edit",
+    "Purge"
+   ],
+   "label": "Clipboard",
+   "shortcut": null,
+   "id": "edit.purge.clipboard"
+  },
+  {
+   "path": [
+    "Edit",
+    "Purge"
+   ],
+   "label": "Histories",
+   "shortcut": null,
+   "id": "edit.purge.histories"
+  },
+  {
+   "path": [
+    "Edit",
+    "Purge"
+   ],
+   "label": "Video Cache",
+   "shortcut": null,
+   "id": "edit.purge.videoCache"
+  },
+  {
+   "path": [
+    "Edit",
+    "Purge"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Edit",
+    "Purge"
+   ],
+   "label": "All",
+   "shortcut": null,
+   "id": "edit.purge.all"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Edit",
+    "Presets"
+   ],
+   "label": "Preset Manager\u2026",
+   "shortcut": null,
+   "id": "edit.presets.presetManager"
+  },
+  {
+   "path": [
+    "Edit",
+    "Presets"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Edit",
+    "Presets"
+   ],
+   "label": "Migrate Presets",
+   "shortcut": null,
+   "id": "edit.presets.migratePresets"
+  },
+  {
+   "path": [
+    "Edit",
+    "Presets"
+   ],
+   "label": "Export/Import Presets\u2026",
+   "shortcut": null,
+   "id": "edit.presets.exportImportPresets"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Color Settings\u2026",
+   "shortcut": "Cmd+Shift+K",
+   "id": "edit.colorSettings"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Assign Profile\u2026",
+   "shortcut": null,
+   "id": "edit.assignProfile"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Convert to Profile\u2026",
+   "shortcut": null,
+   "id": "edit.convertToProfile"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Keyboard Shortcuts\u2026",
+   "shortcut": "Cmd+Alt+Shift+K",
+   "id": "edit.keyboardShortcuts"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Menus\u2026",
+   "shortcut": "Cmd+Alt+Shift+M",
+   "id": "edit.menus"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Toolbar\u2026",
+   "shortcut": null,
+   "id": "edit.toolbar"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Edit",
+    "Preferences"
+   ],
+   "label": "General\u2026",
+   "shortcut": "Cmd+K",
+   "id": "edit.preferences.general"
+  },
+  {
+   "path": [
+    "Edit",
+    "Preferences"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Edit",
+    "Preferences"
+   ],
+   "label": "AI Integrations\u2026",
+   "shortcut": null,
+   "id": "edit.preferences.integrations"
+  },
+  {
+   "path": [
+    "Edit",
+    "Preferences"
+   ],
+   "label": "Interface\u2026",
+   "shortcut": null,
+   "id": "edit.preferences.interface"
+  },
+  {
+   "path": [
+    "Edit",
+    "Preferences"
+   ],
+   "label": "Workspace\u2026",
+   "shortcut": null,
+   "id": "edit.preferences.workspace"
+  },
+  {
+   "path": [
+    "Edit",
+    "Preferences"
+   ],
+   "label": "Tools\u2026",
+   "shortcut": null,
+   "id": "edit.preferences.tools"
+  },
+  {
+   "path": [
+    "Edit",
+    "Preferences"
+   ],
+   "label": "History Log\u2026",
+   "shortcut": null,
+   "id": "edit.preferences.historyLog"
+  },
+  {
+   "path": [
+    "Edit",
+    "Preferences"
+   ],
+   "label": "File Handling\u2026",
+   "shortcut": null,
+   "id": "edit.preferences.fileHandling"
+  },
+  {
+   "path": [
+    "Edit",
+    "Preferences"
+   ],
+   "label": "Export\u2026",
+   "shortcut": null,
+   "id": "edit.preferences.export"
+  },
+  {
+   "path": [
+    "Edit",
+    "Preferences"
+   ],
+   "label": "Performance\u2026",
+   "shortcut": null,
+   "id": "edit.preferences.performance"
+  },
+  {
+   "path": [
+    "Edit",
+    "Preferences"
+   ],
+   "label": "Scratch Disks\u2026",
+   "shortcut": null,
+   "id": "edit.preferences.scratchDisks"
+  },
+  {
+   "path": [
+    "Edit",
+    "Preferences"
+   ],
+   "label": "Cursors\u2026",
+   "shortcut": null,
+   "id": "edit.preferences.cursors"
+  },
+  {
+   "path": [
+    "Edit",
+    "Preferences"
+   ],
+   "label": "Transparency & Gamut\u2026",
+   "shortcut": null,
+   "id": "edit.preferences.transparencyAndGamut"
+  },
+  {
+   "path": [
+    "Edit",
+    "Preferences"
+   ],
+   "label": "Units & Rulers\u2026",
+   "shortcut": null,
+   "id": "edit.preferences.unitsAndRulers"
+  },
+  {
+   "path": [
+    "Edit",
+    "Preferences"
+   ],
+   "label": "Guides, Grid & Slices\u2026",
+   "shortcut": null,
+   "id": "edit.preferences.guidesGridAndSlices"
+  },
+  {
+   "path": [
+    "Edit",
+    "Preferences"
+   ],
+   "label": "Plugins\u2026",
+   "shortcut": null,
+   "id": "edit.preferences.plugIns"
+  },
+  {
+   "path": [
+    "Edit",
+    "Preferences"
+   ],
+   "label": "Type\u2026",
+   "shortcut": null,
+   "id": "edit.preferences.type"
+  },
+  {
+   "path": [
+    "Edit",
+    "Preferences"
+   ],
+   "label": "Enhanced Controls\u2026",
+   "shortcut": null,
+   "id": "edit.preferences.enhancedControls"
+  },
+  {
+   "path": [
+    "Edit",
+    "Preferences"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Edit",
+    "Preferences"
+   ],
+   "label": "RAW Defaults\u2026",
+   "shortcut": null,
+   "id": "edit.preferences.rawDefaults"
+  },
+  {
+   "path": [
+    "Image",
+    "Mode"
+   ],
+   "label": "Bitmap",
+   "shortcut": null,
+   "id": "image.mode.bitmap"
+  },
+  {
+   "path": [
+    "Image",
+    "Mode"
+   ],
+   "label": "Grayscale",
+   "shortcut": null,
+   "id": "image.mode.grayscale"
+  },
+  {
+   "path": [
+    "Image",
+    "Mode"
+   ],
+   "label": "Duotone",
+   "shortcut": null,
+   "id": "image.mode.duotone"
+  },
+  {
+   "path": [
+    "Image",
+    "Mode"
+   ],
+   "label": "Indexed Color",
+   "shortcut": null,
+   "id": "image.mode.indexedColor"
+  },
+  {
+   "path": [
+    "Image",
+    "Mode"
+   ],
+   "label": "RGB Color",
+   "shortcut": null,
+   "id": "image.mode.rgb"
+  },
+  {
+   "path": [
+    "Image",
+    "Mode"
+   ],
+   "label": "CMYK Color",
+   "shortcut": null,
+   "id": "image.mode.cmyk"
+  },
+  {
+   "path": [
+    "Image",
+    "Mode"
+   ],
+   "label": "Lab Color",
+   "shortcut": null,
+   "id": "image.mode.lab"
+  },
+  {
+   "path": [
+    "Image",
+    "Mode"
+   ],
+   "label": "Multichannel",
+   "shortcut": null,
+   "id": "image.mode.multichannel"
+  },
+  {
+   "path": [
+    "Image",
+    "Mode"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Image",
+    "Mode"
+   ],
+   "label": "8 Bits/Channel",
+   "shortcut": null,
+   "id": "image.mode.bits8"
+  },
+  {
+   "path": [
+    "Image",
+    "Mode"
+   ],
+   "label": "16 Bits/Channel",
+   "shortcut": null,
+   "id": "image.mode.bits16"
+  },
+  {
+   "path": [
+    "Image",
+    "Mode"
+   ],
+   "label": "32 Bits/Channel",
+   "shortcut": null,
+   "id": "image.mode.bits32"
+  },
+  {
+   "path": [
+    "Image",
+    "Mode"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Image",
+    "Mode"
+   ],
+   "label": "Color Table\u2026",
+   "shortcut": null,
+   "id": "image.mode.colorTable"
+  },
+  {
+   "path": [
+    "Image"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Image",
+    "Adjustments"
+   ],
+   "label": "Brightness/Contrast\u2026",
+   "shortcut": null,
+   "id": "image.adjustments.brightnessContrast"
+  },
+  {
+   "path": [
+    "Image",
+    "Adjustments"
+   ],
+   "label": "Levels\u2026",
+   "shortcut": "Cmd+L",
+   "id": "image.adjustments.levels"
+  },
+  {
+   "path": [
+    "Image",
+    "Adjustments"
+   ],
+   "label": "Curves\u2026",
+   "shortcut": "Cmd+M",
+   "id": "image.adjustments.curves"
+  },
+  {
+   "path": [
+    "Image",
+    "Adjustments"
+   ],
+   "label": "Exposure\u2026",
+   "shortcut": null,
+   "id": "image.adjustments.exposure"
+  },
+  {
+   "path": [
+    "Image",
+    "Adjustments"
+   ],
+   "label": "Vibrance\u2026",
+   "shortcut": null,
+   "id": "image.adjustments.vibrance"
+  },
+  {
+   "path": [
+    "Image",
+    "Adjustments"
+   ],
+   "label": "Hue/Saturation\u2026",
+   "shortcut": "Cmd+U",
+   "id": "image.adjustments.hueSaturation"
+  },
+  {
+   "path": [
+    "Image",
+    "Adjustments"
+   ],
+   "label": "Color Balance\u2026",
+   "shortcut": "Cmd+B",
+   "id": "image.adjustments.colorBalance"
+  },
+  {
+   "path": [
+    "Image",
+    "Adjustments"
+   ],
+   "label": "Black & White\u2026",
+   "shortcut": "Cmd+Alt+Shift+B",
+   "id": "image.adjustments.blackWhite"
+  },
+  {
+   "path": [
+    "Image",
+    "Adjustments"
+   ],
+   "label": "Photo Filter\u2026",
+   "shortcut": null,
+   "id": "image.adjustments.photoFilter"
+  },
+  {
+   "path": [
+    "Image",
+    "Adjustments"
+   ],
+   "label": "Channel Mixer\u2026",
+   "shortcut": null,
+   "id": "image.adjustments.channelMixer"
+  },
+  {
+   "path": [
+    "Image",
+    "Adjustments"
+   ],
+   "label": "Color Lookup\u2026",
+   "shortcut": null,
+   "id": "image.adjustments.colorLookup"
+  },
+  {
+   "path": [
+    "Image",
+    "Adjustments"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Image",
+    "Adjustments"
+   ],
+   "label": "Invert",
+   "shortcut": "Cmd+I",
+   "id": "image.adjustments.invert"
+  },
+  {
+   "path": [
+    "Image",
+    "Adjustments"
+   ],
+   "label": "Posterize\u2026",
+   "shortcut": null,
+   "id": "image.adjustments.posterize"
+  },
+  {
+   "path": [
+    "Image",
+    "Adjustments"
+   ],
+   "label": "Threshold\u2026",
+   "shortcut": null,
+   "id": "image.adjustments.threshold"
+  },
+  {
+   "path": [
+    "Image",
+    "Adjustments"
+   ],
+   "label": "Gradient Map\u2026",
+   "shortcut": null,
+   "id": "image.adjustments.gradientMap"
+  },
+  {
+   "path": [
+    "Image",
+    "Adjustments"
+   ],
+   "label": "Selective Color\u2026",
+   "shortcut": null,
+   "id": "image.adjustments.selectiveColor"
+  },
+  {
+   "path": [
+    "Image",
+    "Adjustments"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Image",
+    "Adjustments"
+   ],
+   "label": "Shadows/Highlights\u2026",
+   "shortcut": null,
+   "id": "image.adjustments.shadowsHighlights"
+  },
+  {
+   "path": [
+    "Image",
+    "Adjustments"
+   ],
+   "label": "HDR Toning\u2026",
+   "shortcut": null,
+   "id": "image.adjustments.hdrToning"
+  },
+  {
+   "path": [
+    "Image",
+    "Adjustments"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Image",
+    "Adjustments"
+   ],
+   "label": "Desaturate",
+   "shortcut": "Cmd+Shift+U",
+   "id": "image.adjustments.desaturate"
+  },
+  {
+   "path": [
+    "Image",
+    "Adjustments"
+   ],
+   "label": "Match Color\u2026",
+   "shortcut": null,
+   "id": "image.adjustments.matchColor"
+  },
+  {
+   "path": [
+    "Image",
+    "Adjustments"
+   ],
+   "label": "Replace Color\u2026",
+   "shortcut": null,
+   "id": "image.adjustments.replaceColor"
+  },
+  {
+   "path": [
+    "Image",
+    "Adjustments"
+   ],
+   "label": "Equalize",
+   "shortcut": null,
+   "id": "image.adjustments.equalize"
+  },
+  {
+   "path": [
+    "Image"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Image"
+   ],
+   "label": "Auto Tone",
+   "shortcut": "Cmd+Shift+L",
+   "id": "image.autoTone"
+  },
+  {
+   "path": [
+    "Image"
+   ],
+   "label": "Auto Contrast",
+   "shortcut": "Cmd+Alt+Shift+L",
+   "id": "image.autoContrast"
+  },
+  {
+   "path": [
+    "Image"
+   ],
+   "label": "Auto Color",
+   "shortcut": "Cmd+Shift+B",
+   "id": "image.autoColor"
+  },
+  {
+   "path": [
+    "Image"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Image"
+   ],
+   "label": "Image Size\u2026",
+   "shortcut": "Cmd+Alt+I",
+   "id": "image.imageSize"
+  },
+  {
+   "path": [
+    "Image"
+   ],
+   "label": "Canvas Size\u2026",
+   "shortcut": "Cmd+Alt+C",
+   "id": "image.canvasSize"
+  },
+  {
+   "path": [
+    "Image",
+    "Image Rotation"
+   ],
+   "label": "180\u00b0",
+   "shortcut": null,
+   "id": "image.imageRotation.180"
+  },
+  {
+   "path": [
+    "Image",
+    "Image Rotation"
+   ],
+   "label": "90\u00b0 Clockwise",
+   "shortcut": null,
+   "id": "image.imageRotation.90cw"
+  },
+  {
+   "path": [
+    "Image",
+    "Image Rotation"
+   ],
+   "label": "90\u00b0 Counter Clockwise",
+   "shortcut": null,
+   "id": "image.imageRotation.90ccw"
+  },
+  {
+   "path": [
+    "Image",
+    "Image Rotation"
+   ],
+   "label": "Arbitrary\u2026",
+   "shortcut": null,
+   "id": "image.rotation.arbitrary"
+  },
+  {
+   "path": [
+    "Image",
+    "Image Rotation"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Image",
+    "Image Rotation"
+   ],
+   "label": "Flip Canvas Horizontal",
+   "shortcut": null,
+   "id": "image.imageRotation.flipCanvasHorizontal"
+  },
+  {
+   "path": [
+    "Image",
+    "Image Rotation"
+   ],
+   "label": "Flip Canvas Vertical",
+   "shortcut": null,
+   "id": "image.imageRotation.flipCanvasVertical"
+  },
+  {
+   "path": [
+    "Image"
+   ],
+   "label": "Crop",
+   "shortcut": null,
+   "id": "image.crop"
+  },
+  {
+   "path": [
+    "Image"
+   ],
+   "label": "Trim\u2026",
+   "shortcut": null,
+   "id": "image.trim"
+  },
+  {
+   "path": [
+    "Image"
+   ],
+   "label": "Reveal All",
+   "shortcut": null,
+   "id": "image.revealAll"
+  },
+  {
+   "path": [
+    "Image"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Image"
+   ],
+   "label": "Duplicate\u2026",
+   "shortcut": null,
+   "id": "image.duplicate"
+  },
+  {
+   "path": [
+    "Image"
+   ],
+   "label": "Apply Image\u2026",
+   "shortcut": null,
+   "id": "image.applyImage"
+  },
+  {
+   "path": [
+    "Image"
+   ],
+   "label": "Calculations\u2026",
+   "shortcut": null,
+   "id": "image.calculations"
+  },
+  {
+   "path": [
+    "Image"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Image",
+    "Variables"
+   ],
+   "label": "Define\u2026",
+   "shortcut": null,
+   "id": "image.variables.define"
+  },
+  {
+   "path": [
+    "Image",
+    "Variables"
+   ],
+   "label": "Data Sets\u2026",
+   "shortcut": null,
+   "id": "image.variables.dataSets"
+  },
+  {
+   "path": [
+    "Image"
+   ],
+   "label": "Apply Data Set\u2026",
+   "shortcut": null,
+   "id": "image.applyDataSet"
+  },
+  {
+   "path": [
+    "Image"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Image"
+   ],
+   "label": "Trap\u2026",
+   "shortcut": null,
+   "id": "image.trap"
+  },
+  {
+   "path": [
+    "Image"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Image",
+    "Analysis"
+   ],
+   "label": "Set Measurement Scale\u2026",
+   "shortcut": null,
+   "id": "image.analysis.setMeasurementScale"
+  },
+  {
+   "path": [
+    "Image",
+    "Analysis"
+   ],
+   "label": "Select Data Points\u2026",
+   "shortcut": null,
+   "id": "image.analysis.selectDataPoints"
+  },
+  {
+   "path": [
+    "Image",
+    "Analysis"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Image",
+    "Analysis"
+   ],
+   "label": "Record Measurements",
+   "shortcut": null,
+   "id": "image.analysis.recordMeasurements"
+  },
+  {
+   "path": [
+    "Image",
+    "Analysis"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Image",
+    "Analysis"
+   ],
+   "label": "Ruler Tool",
+   "shortcut": null,
+   "id": "image.analysis.rulerTool"
+  },
+  {
+   "path": [
+    "Image",
+    "Analysis"
+   ],
+   "label": "Count Tool",
+   "shortcut": null,
+   "id": "image.analysis.countTool"
+  },
+  {
+   "path": [
+    "Image",
+    "Analysis"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Image",
+    "Analysis"
+   ],
+   "label": "Place Scale Marker\u2026",
+   "shortcut": null,
+   "id": "image.analysis.placeScaleMarker"
+  },
+  {
+   "path": [
+    "Layer",
+    "New"
+   ],
+   "label": "Layer\u2026",
+   "shortcut": "Cmd+Shift+N",
+   "id": "layer.new.layer"
+  },
+  {
+   "path": [
+    "Layer",
+    "New"
+   ],
+   "label": "Layer from Background\u2026",
+   "shortcut": null,
+   "id": "layer.new.layerFromBackground"
+  },
+  {
+   "path": [
+    "Layer",
+    "New"
+   ],
+   "label": "Background from Layer",
+   "shortcut": null,
+   "id": "layer.new.backgroundFromLayer"
+  },
+  {
+   "path": [
+    "Layer",
+    "New"
+   ],
+   "label": "Group\u2026",
+   "shortcut": null,
+   "id": "layer.new.group"
+  },
+  {
+   "path": [
+    "Layer",
+    "New"
+   ],
+   "label": "Group from Layers\u2026",
+   "shortcut": null,
+   "id": "layer.new.groupFromLayers"
+  },
+  {
+   "path": [
+    "Layer",
+    "New"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "New"
+   ],
+   "label": "Artboard\u2026",
+   "shortcut": null,
+   "id": "layer.new.artboard"
+  },
+  {
+   "path": [
+    "Layer",
+    "New"
+   ],
+   "label": "Artboard from Group\u2026",
+   "shortcut": null,
+   "id": "layer.new.artboardFromGroup"
+  },
+  {
+   "path": [
+    "Layer",
+    "New"
+   ],
+   "label": "Artboard from Layers\u2026",
+   "shortcut": null,
+   "id": "layer.new.artboardFromLayers"
+  },
+  {
+   "path": [
+    "Layer",
+    "New"
+   ],
+   "label": "Frame from Layers",
+   "shortcut": null,
+   "id": "layer.new.frameFromLayers"
+  },
+  {
+   "path": [
+    "Layer",
+    "New"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "New"
+   ],
+   "label": "Layer Via Copy",
+   "shortcut": "Cmd+J",
+   "id": "layer.new.layerViaCopy"
+  },
+  {
+   "path": [
+    "Layer",
+    "New"
+   ],
+   "label": "Layer Via Cut",
+   "shortcut": "Cmd+Shift+J",
+   "id": "layer.new.layerViaCut"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "Copy CSS",
+   "shortcut": null,
+   "id": "layer.copyCSS"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "Duplicate Layer\u2026",
+   "shortcut": null,
+   "id": "layer.duplicate"
+  },
+  {
+   "path": [
+    "Layer",
+    "Delete"
+   ],
+   "label": "Layer",
+   "shortcut": null,
+   "id": "layer.delete"
+  },
+  {
+   "path": [
+    "Layer",
+    "Delete"
+   ],
+   "label": "Hidden Layers",
+   "shortcut": null,
+   "id": "layer.delete.hiddenLayers"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "Quick Export as PNG",
+   "shortcut": "Cmd+Shift+'",
+   "id": "layer.quickExportAsPng"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "Export As\u2026",
+   "shortcut": "Cmd+Alt+Shift+'",
+   "id": "layer.exportAs"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "Rename Layer\u2026",
+   "shortcut": null,
+   "id": "layer.renameLayer"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Style"
+   ],
+   "label": "Blending Options\u2026",
+   "shortcut": null,
+   "id": "layer.layerStyle.blendingOptions"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Style"
+   ],
+   "label": "Bevel & Emboss\u2026",
+   "shortcut": null,
+   "id": "layer.layerStyle.bevelEmboss"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Style"
+   ],
+   "label": "Stroke\u2026",
+   "shortcut": null,
+   "id": "layer.layerStyle.stroke"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Style"
+   ],
+   "label": "Inner Shadow\u2026",
+   "shortcut": null,
+   "id": "layer.layerStyle.innerShadow"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Style"
+   ],
+   "label": "Inner Glow\u2026",
+   "shortcut": null,
+   "id": "layer.layerStyle.innerGlow"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Style"
+   ],
+   "label": "Satin\u2026",
+   "shortcut": null,
+   "id": "layer.layerStyle.satin"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Style"
+   ],
+   "label": "Color Overlay\u2026",
+   "shortcut": null,
+   "id": "layer.layerStyle.colorOverlay"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Style"
+   ],
+   "label": "Gradient Overlay\u2026",
+   "shortcut": null,
+   "id": "layer.layerStyle.gradientOverlay"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Style"
+   ],
+   "label": "Pattern Overlay\u2026",
+   "shortcut": null,
+   "id": "layer.layerStyle.patternOverlay"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Style"
+   ],
+   "label": "Outer Glow\u2026",
+   "shortcut": null,
+   "id": "layer.layerStyle.outerGlow"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Style"
+   ],
+   "label": "Drop Shadow\u2026",
+   "shortcut": null,
+   "id": "layer.layerStyle.dropShadow"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Style"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Style"
+   ],
+   "label": "Copy Layer Style",
+   "shortcut": null,
+   "id": "layer.layerStyle.copyLayerStyle"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Style"
+   ],
+   "label": "Paste Layer Style",
+   "shortcut": null,
+   "id": "layer.layerStyle.pasteLayerStyle"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Style"
+   ],
+   "label": "Clear Layer Style",
+   "shortcut": null,
+   "id": "layer.layerStyle.clear"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Style"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Style"
+   ],
+   "label": "Global Light\u2026",
+   "shortcut": null,
+   "id": "layer.layerStyle.globalLight"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Style"
+   ],
+   "label": "Create Layer",
+   "shortcut": null,
+   "id": "layer.layerStyle.createLayer"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Style"
+   ],
+   "label": "Hide All Effects",
+   "shortcut": null,
+   "id": "layer.layerStyle.hideAllEffects"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Style"
+   ],
+   "label": "Scale Effects\u2026",
+   "shortcut": null,
+   "id": "layer.layerStyle.scaleEffects"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Filter"
+   ],
+   "label": "Disable Smart Filters",
+   "shortcut": null,
+   "id": "layer.smartFilter.disableSmartFilters"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Filter"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Filter"
+   ],
+   "label": "Delete Filter Mask",
+   "shortcut": null,
+   "id": "layer.smartFilter.deleteFilterMask"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Filter"
+   ],
+   "label": "Disable Filter Mask",
+   "shortcut": null,
+   "id": "layer.smartFilter.disableFilterMask"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Filter"
+   ],
+   "label": "Blending Options\u2026",
+   "shortcut": null,
+   "id": "layer.smartFilter.blendingOptions"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Filter"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Filter"
+   ],
+   "label": "Clear Smart Filters",
+   "shortcut": null,
+   "id": "layer.smartFilter.clearSmartFilters"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "New Fill Layer"
+   ],
+   "label": "Solid Color\u2026",
+   "shortcut": null,
+   "id": "layer.newFillLayer.solidColor"
+  },
+  {
+   "path": [
+    "Layer",
+    "New Fill Layer"
+   ],
+   "label": "Gradient\u2026",
+   "shortcut": null,
+   "id": "layer.newFillLayer.gradient"
+  },
+  {
+   "path": [
+    "Layer",
+    "New Fill Layer"
+   ],
+   "label": "Pattern\u2026",
+   "shortcut": null,
+   "id": "layer.newFillLayer.pattern"
+  },
+  {
+   "path": [
+    "Layer",
+    "New Adjustment Layer"
+   ],
+   "label": "Brightness/Contrast\u2026",
+   "shortcut": null,
+   "id": "layer.newAdjustmentLayer.brightnessContrast"
+  },
+  {
+   "path": [
+    "Layer",
+    "New Adjustment Layer"
+   ],
+   "label": "Levels\u2026",
+   "shortcut": null,
+   "id": "layer.newAdjustmentLayer.levels"
+  },
+  {
+   "path": [
+    "Layer",
+    "New Adjustment Layer"
+   ],
+   "label": "Curves\u2026",
+   "shortcut": null,
+   "id": "layer.newAdjustmentLayer.curves"
+  },
+  {
+   "path": [
+    "Layer",
+    "New Adjustment Layer"
+   ],
+   "label": "Exposure\u2026",
+   "shortcut": null,
+   "id": "layer.newAdjustmentLayer.exposure"
+  },
+  {
+   "path": [
+    "Layer",
+    "New Adjustment Layer"
+   ],
+   "label": "Vibrance\u2026",
+   "shortcut": null,
+   "id": "layer.newAdjustmentLayer.vibrance"
+  },
+  {
+   "path": [
+    "Layer",
+    "New Adjustment Layer"
+   ],
+   "label": "Hue/Saturation\u2026",
+   "shortcut": null,
+   "id": "layer.newAdjustmentLayer.hueSaturation"
+  },
+  {
+   "path": [
+    "Layer",
+    "New Adjustment Layer"
+   ],
+   "label": "Color Balance\u2026",
+   "shortcut": null,
+   "id": "layer.newAdjustmentLayer.colorBalance"
+  },
+  {
+   "path": [
+    "Layer",
+    "New Adjustment Layer"
+   ],
+   "label": "Black & White\u2026",
+   "shortcut": null,
+   "id": "layer.newAdjustmentLayer.blackWhite"
+  },
+  {
+   "path": [
+    "Layer",
+    "New Adjustment Layer"
+   ],
+   "label": "Photo Filter\u2026",
+   "shortcut": null,
+   "id": "layer.newAdjustmentLayer.photoFilter"
+  },
+  {
+   "path": [
+    "Layer",
+    "New Adjustment Layer"
+   ],
+   "label": "Channel Mixer\u2026",
+   "shortcut": null,
+   "id": "layer.newAdjustmentLayer.channelMixer"
+  },
+  {
+   "path": [
+    "Layer",
+    "New Adjustment Layer"
+   ],
+   "label": "Color Lookup\u2026",
+   "shortcut": null,
+   "id": "layer.newAdjustmentLayer.colorLookup"
+  },
+  {
+   "path": [
+    "Layer",
+    "New Adjustment Layer"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "New Adjustment Layer"
+   ],
+   "label": "Invert\u2026",
+   "shortcut": null,
+   "id": "layer.newAdjustmentLayer.invert"
+  },
+  {
+   "path": [
+    "Layer",
+    "New Adjustment Layer"
+   ],
+   "label": "Posterize\u2026",
+   "shortcut": null,
+   "id": "layer.newAdjustmentLayer.posterize"
+  },
+  {
+   "path": [
+    "Layer",
+    "New Adjustment Layer"
+   ],
+   "label": "Threshold\u2026",
+   "shortcut": null,
+   "id": "layer.newAdjustmentLayer.threshold"
+  },
+  {
+   "path": [
+    "Layer",
+    "New Adjustment Layer"
+   ],
+   "label": "Gradient Map\u2026",
+   "shortcut": null,
+   "id": "layer.newAdjustmentLayer.gradientMap"
+  },
+  {
+   "path": [
+    "Layer",
+    "New Adjustment Layer"
+   ],
+   "label": "Selective Color\u2026",
+   "shortcut": null,
+   "id": "layer.newAdjustmentLayer.selectiveColor"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "Layer Content Options\u2026",
+   "shortcut": null,
+   "id": "layer.layerContentOptions"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Mask"
+   ],
+   "label": "Reveal All",
+   "shortcut": null,
+   "id": "layer.layerMask.revealAll"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Mask"
+   ],
+   "label": "Hide All",
+   "shortcut": null,
+   "id": "layer.layerMask.hideAll"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Mask"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Mask"
+   ],
+   "label": "Reveal Selection",
+   "shortcut": null,
+   "id": "layer.layerMask.revealSelection"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Mask"
+   ],
+   "label": "Hide Selection",
+   "shortcut": null,
+   "id": "layer.layerMask.hideSelection"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Mask"
+   ],
+   "label": "From Transparency",
+   "shortcut": null,
+   "id": "layer.layerMask.fromTransparency"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Mask"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Mask"
+   ],
+   "label": "Delete",
+   "shortcut": null,
+   "id": "layer.layerMask.delete"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Mask"
+   ],
+   "label": "Apply",
+   "shortcut": null,
+   "id": "layer.layerMask.apply"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Mask"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Mask"
+   ],
+   "label": "Enable Layer Mask",
+   "shortcut": null,
+   "id": "layer.layerMask.enabled"
+  },
+  {
+   "path": [
+    "Layer",
+    "Layer Mask"
+   ],
+   "label": "Link Layer Mask",
+   "shortcut": null,
+   "id": "layer.layerMask.linked"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "Mask All Objects",
+   "shortcut": null,
+   "id": "layer.maskAllObjects"
+  },
+  {
+   "path": [
+    "Layer",
+    "Vector Mask"
+   ],
+   "label": "Reveal All",
+   "shortcut": null,
+   "id": "layer.vectorMask.revealAll"
+  },
+  {
+   "path": [
+    "Layer",
+    "Vector Mask"
+   ],
+   "label": "Hide All",
+   "shortcut": null,
+   "id": "layer.vectorMask.hideAll"
+  },
+  {
+   "path": [
+    "Layer",
+    "Vector Mask"
+   ],
+   "label": "Current Path",
+   "shortcut": null,
+   "id": "layer.vectorMask.currentPath"
+  },
+  {
+   "path": [
+    "Layer",
+    "Vector Mask"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Vector Mask"
+   ],
+   "label": "Delete",
+   "shortcut": null,
+   "id": "layer.vectorMask.delete"
+  },
+  {
+   "path": [
+    "Layer",
+    "Vector Mask"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Vector Mask"
+   ],
+   "label": "Enable Vector Mask",
+   "shortcut": null,
+   "id": "layer.vectorMask.enabled"
+  },
+  {
+   "path": [
+    "Layer",
+    "Vector Mask"
+   ],
+   "label": "Link Vector Mask",
+   "shortcut": null,
+   "id": "layer.vectorMask.linked"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "Create Clipping Mask",
+   "shortcut": "Cmd+Alt+G",
+   "id": "layer.createClippingMask"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects"
+   ],
+   "label": "Convert to Smart Object",
+   "shortcut": null,
+   "id": "layer.smartObjects.convertToSmartObject"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects"
+   ],
+   "label": "New Smart Object via Copy",
+   "shortcut": null,
+   "id": "layer.smartObjects.newSmartObjectViaCopy"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects"
+   ],
+   "label": "Reveal in Finder",
+   "shortcut": null,
+   "id": "layer.smartObjects.revealInFinder"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects"
+   ],
+   "label": "Update Modified Content",
+   "shortcut": null,
+   "id": "layer.smartObjects.updateModifiedContent"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects"
+   ],
+   "label": "Update All Modified Content",
+   "shortcut": null,
+   "id": "layer.smartObjects.updateAllModifiedContent"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects"
+   ],
+   "label": "Edit Contents",
+   "shortcut": null,
+   "id": "layer.smartObjects.editContents"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects"
+   ],
+   "label": "Reset Transform",
+   "shortcut": null,
+   "id": "layer.smartObjects.resetTransform"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects"
+   ],
+   "label": "Relink to File\u2026",
+   "shortcut": null,
+   "id": "layer.smartObjects.relinkToFile"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects"
+   ],
+   "label": "Replace Contents\u2026",
+   "shortcut": null,
+   "id": "layer.smartObjects.replaceContents"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects"
+   ],
+   "label": "Export Contents\u2026",
+   "shortcut": null,
+   "id": "layer.smartObjects.exportContents"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects"
+   ],
+   "label": "Embed Linked",
+   "shortcut": null,
+   "id": "layer.smartObjects.convertToEmbedded"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects"
+   ],
+   "label": "Embed All Linked",
+   "shortcut": null,
+   "id": "layer.smartObjects.embedAllLinked"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects"
+   ],
+   "label": "Convert to Linked\u2026",
+   "shortcut": null,
+   "id": "layer.smartObjects.convertToLinked"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects"
+   ],
+   "label": "Convert to Layers",
+   "shortcut": null,
+   "id": "layer.smartObjects.convertToLayers"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects",
+    "Stack Mode"
+   ],
+   "label": "Entropy",
+   "shortcut": null,
+   "id": "layer.smartObjects.stackMode.entropy"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects",
+    "Stack Mode"
+   ],
+   "label": "Kurtosis",
+   "shortcut": null,
+   "id": "layer.smartObjects.stackMode.kurtosis"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects",
+    "Stack Mode"
+   ],
+   "label": "Maximum",
+   "shortcut": null,
+   "id": "layer.smartObjects.stackMode.maximum"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects",
+    "Stack Mode"
+   ],
+   "label": "Mean",
+   "shortcut": null,
+   "id": "layer.smartObjects.stackMode.mean"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects",
+    "Stack Mode"
+   ],
+   "label": "Median",
+   "shortcut": null,
+   "id": "layer.smartObjects.stackMode.median"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects",
+    "Stack Mode"
+   ],
+   "label": "Minimum",
+   "shortcut": null,
+   "id": "layer.smartObjects.stackMode.minimum"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects",
+    "Stack Mode"
+   ],
+   "label": "Range",
+   "shortcut": null,
+   "id": "layer.smartObjects.stackMode.range"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects",
+    "Stack Mode"
+   ],
+   "label": "Skewness",
+   "shortcut": null,
+   "id": "layer.smartObjects.stackMode.skewness"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects",
+    "Stack Mode"
+   ],
+   "label": "Standard Deviation",
+   "shortcut": null,
+   "id": "layer.smartObjects.stackMode.standardDeviation"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects",
+    "Stack Mode"
+   ],
+   "label": "Summation",
+   "shortcut": null,
+   "id": "layer.smartObjects.stackMode.summation"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects",
+    "Stack Mode"
+   ],
+   "label": "Variance",
+   "shortcut": null,
+   "id": "layer.smartObjects.stackMode.variance"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Smart Objects"
+   ],
+   "label": "Rasterize",
+   "shortcut": null,
+   "id": "layer.smartObjects.rasterize"
+  },
+  {
+   "path": [
+    "Layer",
+    "Video Layers"
+   ],
+   "label": "New Blank Video Layer",
+   "shortcut": null,
+   "id": "layer.videoLayers.newBlankVideoLayer"
+  },
+  {
+   "path": [
+    "Layer",
+    "Video Layers"
+   ],
+   "label": "New Video Layer from File\u2026",
+   "shortcut": null,
+   "id": "layer.videoLayers.newVideoLayerFromFile"
+  },
+  {
+   "path": [
+    "Layer",
+    "Video Layers"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Video Layers"
+   ],
+   "label": "Insert Blank Frame",
+   "shortcut": null,
+   "id": "layer.videoLayers.insertBlankFrame"
+  },
+  {
+   "path": [
+    "Layer",
+    "Video Layers"
+   ],
+   "label": "Duplicate Frame",
+   "shortcut": null,
+   "id": "layer.videoLayers.duplicateFrame"
+  },
+  {
+   "path": [
+    "Layer",
+    "Video Layers"
+   ],
+   "label": "Delete Frame",
+   "shortcut": null,
+   "id": "layer.videoLayers.deleteFrame"
+  },
+  {
+   "path": [
+    "Layer",
+    "Video Layers"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Video Layers"
+   ],
+   "label": "Replace Footage\u2026",
+   "shortcut": null,
+   "id": "layer.videoLayers.replaceFootage"
+  },
+  {
+   "path": [
+    "Layer",
+    "Video Layers"
+   ],
+   "label": "Interpret Footage\u2026",
+   "shortcut": null,
+   "id": "layer.videoLayers.interpretFootage"
+  },
+  {
+   "path": [
+    "Layer",
+    "Video Layers"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Video Layers"
+   ],
+   "label": "Show Altered Video",
+   "shortcut": null,
+   "id": "layer.videoLayers.showAlteredVideo"
+  },
+  {
+   "path": [
+    "Layer",
+    "Video Layers"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Video Layers"
+   ],
+   "label": "Restore Frame",
+   "shortcut": null,
+   "id": "layer.videoLayers.restoreFrame"
+  },
+  {
+   "path": [
+    "Layer",
+    "Video Layers"
+   ],
+   "label": "Restore All Frames",
+   "shortcut": null,
+   "id": "layer.videoLayers.restoreAllFrames"
+  },
+  {
+   "path": [
+    "Layer",
+    "Video Layers"
+   ],
+   "label": "Reload Frame",
+   "shortcut": null,
+   "id": "layer.videoLayers.reloadFrame"
+  },
+  {
+   "path": [
+    "Layer",
+    "Video Layers"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Video Layers"
+   ],
+   "label": "Rasterize",
+   "shortcut": null,
+   "id": "layer.videoLayers.rasterize"
+  },
+  {
+   "path": [
+    "Layer",
+    "Rasterize"
+   ],
+   "label": "Type",
+   "shortcut": null,
+   "id": "layer.rasterize.type"
+  },
+  {
+   "path": [
+    "Layer",
+    "Rasterize"
+   ],
+   "label": "Shape",
+   "shortcut": null,
+   "id": "layer.rasterize.shape"
+  },
+  {
+   "path": [
+    "Layer",
+    "Rasterize"
+   ],
+   "label": "Fill Content",
+   "shortcut": null,
+   "id": "layer.rasterize.fillContent"
+  },
+  {
+   "path": [
+    "Layer",
+    "Rasterize"
+   ],
+   "label": "Vector Mask",
+   "shortcut": null,
+   "id": "layer.rasterize.vectorMask"
+  },
+  {
+   "path": [
+    "Layer",
+    "Rasterize"
+   ],
+   "label": "Smart Object",
+   "shortcut": null,
+   "id": "layer.rasterize.smartObject"
+  },
+  {
+   "path": [
+    "Layer",
+    "Rasterize"
+   ],
+   "label": "Video",
+   "shortcut": null,
+   "id": "layer.rasterize.video"
+  },
+  {
+   "path": [
+    "Layer",
+    "Rasterize"
+   ],
+   "label": "Layer Style",
+   "shortcut": null,
+   "id": "layer.rasterize.layerStyle"
+  },
+  {
+   "path": [
+    "Layer",
+    "Rasterize"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Rasterize"
+   ],
+   "label": "Layer",
+   "shortcut": null,
+   "id": "layer.rasterize.layer"
+  },
+  {
+   "path": [
+    "Layer",
+    "Rasterize"
+   ],
+   "label": "All Layers",
+   "shortcut": null,
+   "id": "layer.rasterize.allLayers"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "New Layer Based Slice",
+   "shortcut": null,
+   "id": "layer.newLayerBasedSlice"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "Group Layers",
+   "shortcut": null,
+   "id": "layer.groupLayers"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "Ungroup Layers",
+   "shortcut": null,
+   "id": "layer.ungroupLayers"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "Hide Layers",
+   "shortcut": null,
+   "id": "layer.hideLayers"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Arrange"
+   ],
+   "label": "Bring to Front",
+   "shortcut": "Cmd+Shift+]",
+   "id": "layer.arrange.bringToFront"
+  },
+  {
+   "path": [
+    "Layer",
+    "Arrange"
+   ],
+   "label": "Bring Forward",
+   "shortcut": "Cmd+]",
+   "id": "layer.arrange.bringForward"
+  },
+  {
+   "path": [
+    "Layer",
+    "Arrange"
+   ],
+   "label": "Send Backward",
+   "shortcut": "Cmd+[",
+   "id": "layer.arrange.sendBackward"
+  },
+  {
+   "path": [
+    "Layer",
+    "Arrange"
+   ],
+   "label": "Send to Back",
+   "shortcut": "Cmd+Shift+[",
+   "id": "layer.arrange.sendToBack"
+  },
+  {
+   "path": [
+    "Layer",
+    "Arrange"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Arrange"
+   ],
+   "label": "Reverse",
+   "shortcut": null,
+   "id": "layer.arrange.reverse"
+  },
+  {
+   "path": [
+    "Layer",
+    "Combine Shapes"
+   ],
+   "label": "Unite Shapes",
+   "shortcut": null,
+   "id": "layer.combineShapes.unite"
+  },
+  {
+   "path": [
+    "Layer",
+    "Combine Shapes"
+   ],
+   "label": "Subtract Front Shape",
+   "shortcut": null,
+   "id": "layer.combineShapes.subtractFrontShape"
+  },
+  {
+   "path": [
+    "Layer",
+    "Combine Shapes"
+   ],
+   "label": "Unite Shapes at Overlap",
+   "shortcut": null,
+   "id": "layer.combineShapes.intersectShapeAreas"
+  },
+  {
+   "path": [
+    "Layer",
+    "Combine Shapes"
+   ],
+   "label": "Subtract Shapes at Overlap",
+   "shortcut": null,
+   "id": "layer.combineShapes.excludeOverlappingShapes"
+  },
+  {
+   "path": [
+    "Layer",
+    "Combine Shapes"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Combine Shapes"
+   ],
+   "label": "Merge Shape Components",
+   "shortcut": null,
+   "id": "layer.combineShapes.mergeShapeComponents"
+  },
+  {
+   "path": [
+    "Layer",
+    "Align"
+   ],
+   "label": "Top Edges",
+   "shortcut": null,
+   "id": "layer.align.topEdges"
+  },
+  {
+   "path": [
+    "Layer",
+    "Align"
+   ],
+   "label": "Vertical Centers",
+   "shortcut": null,
+   "id": "layer.align.verticalCenters"
+  },
+  {
+   "path": [
+    "Layer",
+    "Align"
+   ],
+   "label": "Bottom Edges",
+   "shortcut": null,
+   "id": "layer.align.bottomEdges"
+  },
+  {
+   "path": [
+    "Layer",
+    "Align"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Align"
+   ],
+   "label": "Left Edges",
+   "shortcut": null,
+   "id": "layer.align.leftEdges"
+  },
+  {
+   "path": [
+    "Layer",
+    "Align"
+   ],
+   "label": "Horizontal Centers",
+   "shortcut": null,
+   "id": "layer.align.horizontalCenters"
+  },
+  {
+   "path": [
+    "Layer",
+    "Align"
+   ],
+   "label": "Right Edges",
+   "shortcut": null,
+   "id": "layer.align.rightEdges"
+  },
+  {
+   "path": [
+    "Layer",
+    "Distribute"
+   ],
+   "label": "Top Edges",
+   "shortcut": null,
+   "id": "layer.distribute.topEdges"
+  },
+  {
+   "path": [
+    "Layer",
+    "Distribute"
+   ],
+   "label": "Vertical Centers",
+   "shortcut": null,
+   "id": "layer.distribute.verticalCenters"
+  },
+  {
+   "path": [
+    "Layer",
+    "Distribute"
+   ],
+   "label": "Bottom Edges",
+   "shortcut": null,
+   "id": "layer.distribute.bottomEdges"
+  },
+  {
+   "path": [
+    "Layer",
+    "Distribute"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Distribute"
+   ],
+   "label": "Left Edges",
+   "shortcut": null,
+   "id": "layer.distribute.leftEdges"
+  },
+  {
+   "path": [
+    "Layer",
+    "Distribute"
+   ],
+   "label": "Horizontal Centers",
+   "shortcut": null,
+   "id": "layer.distribute.horizontalCenters"
+  },
+  {
+   "path": [
+    "Layer",
+    "Distribute"
+   ],
+   "label": "Right Edges",
+   "shortcut": null,
+   "id": "layer.distribute.rightEdges"
+  },
+  {
+   "path": [
+    "Layer",
+    "Distribute"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Distribute"
+   ],
+   "label": "Horizontally",
+   "shortcut": null,
+   "id": "layer.distribute.horizontally"
+  },
+  {
+   "path": [
+    "Layer",
+    "Distribute"
+   ],
+   "label": "Vertically",
+   "shortcut": null,
+   "id": "layer.distribute.vertically"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "Lock Layers\u2026",
+   "shortcut": "Cmd+/",
+   "id": "layer.lockLayers"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "Link Layers",
+   "shortcut": null,
+   "id": "layer.linkLayers"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "Select Linked Layers",
+   "shortcut": null,
+   "id": "layer.selectLinkedLayers"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "Merge Layers",
+   "shortcut": "Cmd+E",
+   "id": "layer.mergeLayers"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "Merge Visible",
+   "shortcut": "Cmd+Shift+E",
+   "id": "layer.mergeVisible"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "Flatten Image",
+   "shortcut": null,
+   "id": "layer.flattenImage"
+  },
+  {
+   "path": [
+    "Layer"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Layer",
+    "Matting"
+   ],
+   "label": "Color Decontaminate\u2026",
+   "shortcut": null,
+   "id": "layer.matting.colorDecontaminate"
+  },
+  {
+   "path": [
+    "Layer",
+    "Matting"
+   ],
+   "label": "Defringe\u2026",
+   "shortcut": null,
+   "id": "layer.matting.defringe"
+  },
+  {
+   "path": [
+    "Layer",
+    "Matting"
+   ],
+   "label": "Remove Black Matte",
+   "shortcut": null,
+   "id": "layer.matting.removeBlackMatte"
+  },
+  {
+   "path": [
+    "Layer",
+    "Matting"
+   ],
+   "label": "Remove White Matte",
+   "shortcut": null,
+   "id": "layer.matting.removeWhiteMatte"
+  },
+  {
+   "path": [
+    "Type",
+    "Panels"
+   ],
+   "label": "Character Panel",
+   "shortcut": null,
+   "id": "type.panels.character"
+  },
+  {
+   "path": [
+    "Type",
+    "Panels"
+   ],
+   "label": "Paragraph Panel",
+   "shortcut": null,
+   "id": "type.panels.paragraph"
+  },
+  {
+   "path": [
+    "Type",
+    "Panels"
+   ],
+   "label": "Glyphs Panel",
+   "shortcut": null,
+   "id": "type.panels.glyphs"
+  },
+  {
+   "path": [
+    "Type",
+    "Panels"
+   ],
+   "label": "Character Styles Panel",
+   "shortcut": null,
+   "id": "type.panels.characterStyles"
+  },
+  {
+   "path": [
+    "Type",
+    "Panels"
+   ],
+   "label": "Paragraph Styles Panel",
+   "shortcut": null,
+   "id": "type.panels.paragraphStyles"
+  },
+  {
+   "path": [
+    "Type"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Type",
+    "Anti-Alias"
+   ],
+   "label": "None",
+   "shortcut": null,
+   "id": "type.antiAlias.none"
+  },
+  {
+   "path": [
+    "Type",
+    "Anti-Alias"
+   ],
+   "label": "Sharp",
+   "shortcut": null,
+   "id": "type.antiAlias.sharp"
+  },
+  {
+   "path": [
+    "Type",
+    "Anti-Alias"
+   ],
+   "label": "Crisp",
+   "shortcut": null,
+   "id": "type.antiAlias.crisp"
+  },
+  {
+   "path": [
+    "Type",
+    "Anti-Alias"
+   ],
+   "label": "Strong",
+   "shortcut": null,
+   "id": "type.antiAlias.strong"
+  },
+  {
+   "path": [
+    "Type",
+    "Anti-Alias"
+   ],
+   "label": "Smooth",
+   "shortcut": null,
+   "id": "type.antiAlias.smooth"
+  },
+  {
+   "path": [
+    "Type",
+    "Anti-Alias"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Type",
+    "Anti-Alias"
+   ],
+   "label": "Windows LCD",
+   "shortcut": null,
+   "id": "type.antiAlias.windowsLcd"
+  },
+  {
+   "path": [
+    "Type",
+    "Anti-Alias"
+   ],
+   "label": "Windows",
+   "shortcut": null,
+   "id": "type.antiAlias.windows"
+  },
+  {
+   "path": [
+    "Type",
+    "Orientation"
+   ],
+   "label": "Horizontal",
+   "shortcut": null,
+   "id": "type.orientation.horizontal"
+  },
+  {
+   "path": [
+    "Type",
+    "Orientation"
+   ],
+   "label": "Vertical",
+   "shortcut": null,
+   "id": "type.orientation.vertical"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType"
+   ],
+   "label": "Standard Ligatures",
+   "shortcut": null,
+   "id": "type.openType.standardLigatures"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType"
+   ],
+   "label": "Contextual Alternates",
+   "shortcut": null,
+   "id": "type.openType.contextualAlternates"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType"
+   ],
+   "label": "Discretionary Ligatures",
+   "shortcut": null,
+   "id": "type.openType.discretionaryLigatures"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType"
+   ],
+   "label": "Swash",
+   "shortcut": null,
+   "id": "type.openType.swash"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType"
+   ],
+   "label": "Oldstyle",
+   "shortcut": null,
+   "id": "type.openType.oldstyle"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType"
+   ],
+   "label": "Stylistic Alternates",
+   "shortcut": null,
+   "id": "type.openType.stylisticAlternates"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType"
+   ],
+   "label": "Titling Alternates",
+   "shortcut": null,
+   "id": "type.openType.titlingAlternates"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType"
+   ],
+   "label": "Ornaments",
+   "shortcut": null,
+   "id": "type.openType.ornaments"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType"
+   ],
+   "label": "Ordinals",
+   "shortcut": null,
+   "id": "type.openType.ordinals"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType"
+   ],
+   "label": "Fractions",
+   "shortcut": null,
+   "id": "type.openType.fractions"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Numerals"
+   ],
+   "label": "Default",
+   "shortcut": null,
+   "id": "type.openType.numerals.default"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Numerals"
+   ],
+   "label": "Lining",
+   "shortcut": null,
+   "id": "type.openType.numerals.lining"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Numerals"
+   ],
+   "label": "Oldstyle",
+   "shortcut": null,
+   "id": "type.openType.numerals.oldstyle"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Numerals"
+   ],
+   "label": "Proportional",
+   "shortcut": null,
+   "id": "type.openType.numerals.proportional"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Numerals"
+   ],
+   "label": "Tabular",
+   "shortcut": null,
+   "id": "type.openType.numerals.tabular"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Numerals"
+   ],
+   "label": "Proportional Lining",
+   "shortcut": null,
+   "id": "type.openType.numerals.proportionalLining"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Numerals"
+   ],
+   "label": "Tabular Lining",
+   "shortcut": null,
+   "id": "type.openType.numerals.tabularLining"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Numerals"
+   ],
+   "label": "Proportional Oldstyle",
+   "shortcut": null,
+   "id": "type.openType.numerals.proportionalOldstyle"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Numerals"
+   ],
+   "label": "Tabular Oldstyle",
+   "shortcut": null,
+   "id": "type.openType.numerals.tabularOldstyle"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Stylistic Sets"
+   ],
+   "label": "Set 1",
+   "shortcut": null,
+   "id": "type.openType.stylisticSets.set1"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Stylistic Sets"
+   ],
+   "label": "Set 2",
+   "shortcut": null,
+   "id": "type.openType.stylisticSets.set2"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Stylistic Sets"
+   ],
+   "label": "Set 3",
+   "shortcut": null,
+   "id": "type.openType.stylisticSets.set3"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Stylistic Sets"
+   ],
+   "label": "Set 4",
+   "shortcut": null,
+   "id": "type.openType.stylisticSets.set4"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Stylistic Sets"
+   ],
+   "label": "Set 5",
+   "shortcut": null,
+   "id": "type.openType.stylisticSets.set5"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Stylistic Sets"
+   ],
+   "label": "Set 6",
+   "shortcut": null,
+   "id": "type.openType.stylisticSets.set6"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Stylistic Sets"
+   ],
+   "label": "Set 7",
+   "shortcut": null,
+   "id": "type.openType.stylisticSets.set7"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Stylistic Sets"
+   ],
+   "label": "Set 8",
+   "shortcut": null,
+   "id": "type.openType.stylisticSets.set8"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Stylistic Sets"
+   ],
+   "label": "Set 9",
+   "shortcut": null,
+   "id": "type.openType.stylisticSets.set9"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Stylistic Sets"
+   ],
+   "label": "Set 10",
+   "shortcut": null,
+   "id": "type.openType.stylisticSets.set10"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Stylistic Sets"
+   ],
+   "label": "Set 11",
+   "shortcut": null,
+   "id": "type.openType.stylisticSets.set11"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Stylistic Sets"
+   ],
+   "label": "Set 12",
+   "shortcut": null,
+   "id": "type.openType.stylisticSets.set12"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Stylistic Sets"
+   ],
+   "label": "Set 13",
+   "shortcut": null,
+   "id": "type.openType.stylisticSets.set13"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Stylistic Sets"
+   ],
+   "label": "Set 14",
+   "shortcut": null,
+   "id": "type.openType.stylisticSets.set14"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Stylistic Sets"
+   ],
+   "label": "Set 15",
+   "shortcut": null,
+   "id": "type.openType.stylisticSets.set15"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Stylistic Sets"
+   ],
+   "label": "Set 16",
+   "shortcut": null,
+   "id": "type.openType.stylisticSets.set16"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Stylistic Sets"
+   ],
+   "label": "Set 17",
+   "shortcut": null,
+   "id": "type.openType.stylisticSets.set17"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Stylistic Sets"
+   ],
+   "label": "Set 18",
+   "shortcut": null,
+   "id": "type.openType.stylisticSets.set18"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Stylistic Sets"
+   ],
+   "label": "Set 19",
+   "shortcut": null,
+   "id": "type.openType.stylisticSets.set19"
+  },
+  {
+   "path": [
+    "Type",
+    "OpenType",
+    "Stylistic Sets"
+   ],
+   "label": "Set 20",
+   "shortcut": null,
+   "id": "type.openType.stylisticSets.set20"
+  },
+  {
+   "path": [
+    "Type"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Type"
+   ],
+   "label": "Create Work Path",
+   "shortcut": null,
+   "id": "type.createWorkPath"
+  },
+  {
+   "path": [
+    "Type"
+   ],
+   "label": "Convert to Shape",
+   "shortcut": null,
+   "id": "type.convertToShape"
+  },
+  {
+   "path": [
+    "Type"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Type"
+   ],
+   "label": "Rasterize Type Layer",
+   "shortcut": null,
+   "id": "type.rasterizeTypeLayer"
+  },
+  {
+   "path": [
+    "Type"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Type"
+   ],
+   "label": "Convert to Paragraph Text",
+   "shortcut": null,
+   "id": "type.convertToParagraphText"
+  },
+  {
+   "path": [
+    "Type"
+   ],
+   "label": "Convert to Point Text",
+   "shortcut": null,
+   "id": "type.convertToPointText"
+  },
+  {
+   "path": [
+    "Type"
+   ],
+   "label": "Warp Text\u2026",
+   "shortcut": null,
+   "id": "type.warpText"
+  },
+  {
+   "path": [
+    "Type"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Type",
+    "Font Preview Size"
+   ],
+   "label": "Small",
+   "shortcut": null,
+   "id": "type.fontPreviewSize.small"
+  },
+  {
+   "path": [
+    "Type",
+    "Font Preview Size"
+   ],
+   "label": "Medium",
+   "shortcut": null,
+   "id": "type.fontPreviewSize.medium"
+  },
+  {
+   "path": [
+    "Type",
+    "Font Preview Size"
+   ],
+   "label": "Large",
+   "shortcut": null,
+   "id": "type.fontPreviewSize.large"
+  },
+  {
+   "path": [
+    "Type",
+    "Font Preview Size"
+   ],
+   "label": "Extra Large",
+   "shortcut": null,
+   "id": "type.fontPreviewSize.extraLarge"
+  },
+  {
+   "path": [
+    "Type",
+    "Font Preview Size"
+   ],
+   "label": "Huge",
+   "shortcut": null,
+   "id": "type.fontPreviewSize.huge"
+  },
+  {
+   "path": [
+    "Type",
+    "Language Options"
+   ],
+   "label": "Default Features",
+   "shortcut": null,
+   "id": "type.languageOptions.defaultFeatures"
+  },
+  {
+   "path": [
+    "Type",
+    "Language Options"
+   ],
+   "label": "East Asian Features",
+   "shortcut": null,
+   "id": "type.languageOptions.eastAsianFeatures"
+  },
+  {
+   "path": [
+    "Type",
+    "Language Options"
+   ],
+   "label": "Middle Eastern Features",
+   "shortcut": null,
+   "id": "type.languageOptions.middleEasternFeatures"
+  },
+  {
+   "path": [
+    "Type",
+    "Language Options"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Type",
+    "Language Options"
+   ],
+   "label": "Middle Eastern & South Asian Composer",
+   "shortcut": null,
+   "id": "type.languageOptions.middleEasternAndSouthAsianComposer"
+  },
+  {
+   "path": [
+    "Type"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Type"
+   ],
+   "label": "Update All Text Layers",
+   "shortcut": null,
+   "id": "type.updateAllTextLayers"
+  },
+  {
+   "path": [
+    "Type"
+   ],
+   "label": "Replace All Missing Fonts",
+   "shortcut": null,
+   "id": "type.replaceAllMissingFonts"
+  },
+  {
+   "path": [
+    "Type"
+   ],
+   "label": "Resolve Missing Fonts\u2026",
+   "shortcut": null,
+   "id": "type.resolveMissingFonts"
+  },
+  {
+   "path": [
+    "Type"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Type"
+   ],
+   "label": "Paste Lorem Ipsum",
+   "shortcut": null,
+   "id": "type.pasteLoremIpsum"
+  },
+  {
+   "path": [
+    "Type"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Type"
+   ],
+   "label": "Load Default Type Styles",
+   "shortcut": null,
+   "id": "type.loadDefaultTypeStyles"
+  },
+  {
+   "path": [
+    "Type"
+   ],
+   "label": "Save Default Type Styles",
+   "shortcut": null,
+   "id": "type.saveDefaultTypeStyles"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "All",
+   "shortcut": "Cmd+A",
+   "id": "select.all"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "Deselect",
+   "shortcut": "Cmd+D",
+   "id": "select.deselect"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "Reselect",
+   "shortcut": "Cmd+Shift+D",
+   "id": "select.reselect"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "Inverse",
+   "shortcut": null,
+   "id": "select.inverse"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "Convert to Shape",
+   "shortcut": null,
+   "id": "select.convertToShape"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "All Layers",
+   "shortcut": "Cmd+Alt+A",
+   "id": "select.allLayers"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "Deselect Layers",
+   "shortcut": null,
+   "id": "select.deselectLayers"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "Find Layers",
+   "shortcut": "Cmd+Alt+Shift+F",
+   "id": "select.findLayers"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "Isolate Layers",
+   "shortcut": null,
+   "id": "select.isolateLayers"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "Color Range\u2026",
+   "shortcut": null,
+   "id": "select.colorRange"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "Focus Area\u2026",
+   "shortcut": null,
+   "id": "select.focusArea"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "Subject",
+   "shortcut": null,
+   "id": "select.subject"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "Sky",
+   "shortcut": null,
+   "id": "select.sky"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "Select and Mask\u2026",
+   "shortcut": null,
+   "id": "select.selectAndMask"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Select",
+    "Modify"
+   ],
+   "label": "Border\u2026",
+   "shortcut": null,
+   "id": "select.modify.border"
+  },
+  {
+   "path": [
+    "Select",
+    "Modify"
+   ],
+   "label": "Smooth\u2026",
+   "shortcut": null,
+   "id": "select.modify.smooth"
+  },
+  {
+   "path": [
+    "Select",
+    "Modify"
+   ],
+   "label": "Expand\u2026",
+   "shortcut": null,
+   "id": "select.modify.expand"
+  },
+  {
+   "path": [
+    "Select",
+    "Modify"
+   ],
+   "label": "Contract\u2026",
+   "shortcut": null,
+   "id": "select.modify.contract"
+  },
+  {
+   "path": [
+    "Select",
+    "Modify"
+   ],
+   "label": "Feather\u2026",
+   "shortcut": "Shift+F6",
+   "id": "select.modify.feather"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "Grow",
+   "shortcut": null,
+   "id": "select.grow"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "Similar",
+   "shortcut": null,
+   "id": "select.similar"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "Transform Selection",
+   "shortcut": null,
+   "id": "select.transformSelection"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "Edit in Quick Mask Mode",
+   "shortcut": "Q",
+   "id": "select.editInQuickMaskMode"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "Load Selection\u2026",
+   "shortcut": null,
+   "id": "select.loadSelection"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "Save Selection\u2026",
+   "shortcut": null,
+   "id": "select.saveSelection"
+  },
+  {
+   "path": [
+    "Filter"
+   ],
+   "label": "Last Filter",
+   "shortcut": "Cmd+Alt+F",
+   "id": "filter.lastFilter"
+  },
+  {
+   "path": [
+    "Filter"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Filter"
+   ],
+   "label": "Convert for Smart Filters",
+   "shortcut": null,
+   "id": "filter.convertForSmartFilters"
+  },
+  {
+   "path": [
+    "Filter"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Filter"
+   ],
+   "label": "Filter Gallery\u2026",
+   "shortcut": null,
+   "id": "filter.filterGallery"
+  },
+  {
+   "path": [
+    "Filter"
+   ],
+   "label": "Dither Studio\u2026",
+   "shortcut": null,
+   "id": "filter.ditherStudio"
+  },
+  {
+   "path": [
+    "Filter"
+   ],
+   "label": "RAW Develop Filter\u2026",
+   "shortcut": "Cmd+Shift+A",
+   "id": "filter.cameraRaw"
+  },
+  {
+   "path": [
+    "Filter"
+   ],
+   "label": "Adaptive Wide Angle\u2026",
+   "shortcut": "Cmd+Alt+Shift+A",
+   "id": "filter.adaptiveWideAngle"
+  },
+  {
+   "path": [
+    "Filter"
+   ],
+   "label": "Lens Correction\u2026",
+   "shortcut": "Cmd+Shift+R",
+   "id": "filter.lensCorrection"
+  },
+  {
+   "path": [
+    "Filter"
+   ],
+   "label": "Liquify\u2026",
+   "shortcut": "Cmd+Shift+X",
+   "id": "filter.liquify"
+  },
+  {
+   "path": [
+    "Filter"
+   ],
+   "label": "Vanishing Point\u2026",
+   "shortcut": "Cmd+Alt+V",
+   "id": "filter.vanishingPoint"
+  },
+  {
+   "path": [
+    "Filter"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Filter",
+    "Blur"
+   ],
+   "label": "Average",
+   "shortcut": null,
+   "id": "filter.blur.average"
+  },
+  {
+   "path": [
+    "Filter",
+    "Blur"
+   ],
+   "label": "Blur",
+   "shortcut": null,
+   "id": "filter.blur.blur"
+  },
+  {
+   "path": [
+    "Filter",
+    "Blur"
+   ],
+   "label": "Blur More",
+   "shortcut": null,
+   "id": "filter.blur.blurMore"
+  },
+  {
+   "path": [
+    "Filter",
+    "Blur"
+   ],
+   "label": "Box Blur\u2026",
+   "shortcut": null,
+   "id": "filter.blur.boxBlur"
+  },
+  {
+   "path": [
+    "Filter",
+    "Blur"
+   ],
+   "label": "Gaussian Blur\u2026",
+   "shortcut": null,
+   "id": "filter.blur.gaussianBlur"
+  },
+  {
+   "path": [
+    "Filter",
+    "Blur"
+   ],
+   "label": "Lens Blur\u2026",
+   "shortcut": null,
+   "id": "filter.blur.lensBlur"
+  },
+  {
+   "path": [
+    "Filter",
+    "Blur"
+   ],
+   "label": "Motion Blur\u2026",
+   "shortcut": null,
+   "id": "filter.blur.motionBlur"
+  },
+  {
+   "path": [
+    "Filter",
+    "Blur"
+   ],
+   "label": "Radial Blur\u2026",
+   "shortcut": null,
+   "id": "filter.blur.radialBlur"
+  },
+  {
+   "path": [
+    "Filter",
+    "Blur"
+   ],
+   "label": "Shape Blur\u2026",
+   "shortcut": null,
+   "id": "filter.blur.shapeBlur"
+  },
+  {
+   "path": [
+    "Filter",
+    "Blur"
+   ],
+   "label": "Smart Blur\u2026",
+   "shortcut": null,
+   "id": "filter.blur.smartBlur"
+  },
+  {
+   "path": [
+    "Filter",
+    "Blur"
+   ],
+   "label": "Surface Blur\u2026",
+   "shortcut": null,
+   "id": "filter.blur.surfaceBlur"
+  },
+  {
+   "path": [
+    "Filter",
+    "Blur Gallery"
+   ],
+   "label": "Field Blur\u2026",
+   "shortcut": null,
+   "id": "filter.blurGallery.fieldBlur"
+  },
+  {
+   "path": [
+    "Filter",
+    "Blur Gallery"
+   ],
+   "label": "Iris Blur\u2026",
+   "shortcut": null,
+   "id": "filter.blurGallery.irisBlur"
+  },
+  {
+   "path": [
+    "Filter",
+    "Blur Gallery"
+   ],
+   "label": "Tilt-Shift\u2026",
+   "shortcut": null,
+   "id": "filter.blurGallery.tiltShift"
+  },
+  {
+   "path": [
+    "Filter",
+    "Blur Gallery"
+   ],
+   "label": "Path Blur\u2026",
+   "shortcut": null,
+   "id": "filter.blurGallery.pathBlur"
+  },
+  {
+   "path": [
+    "Filter",
+    "Blur Gallery"
+   ],
+   "label": "Spin Blur\u2026",
+   "shortcut": null,
+   "id": "filter.blurGallery.spinBlur"
+  },
+  {
+   "path": [
+    "Filter",
+    "Distort"
+   ],
+   "label": "Displace\u2026",
+   "shortcut": null,
+   "id": "filter.distort.displace"
+  },
+  {
+   "path": [
+    "Filter",
+    "Distort"
+   ],
+   "label": "Pinch\u2026",
+   "shortcut": null,
+   "id": "filter.distort.pinch"
+  },
+  {
+   "path": [
+    "Filter",
+    "Distort"
+   ],
+   "label": "Polar Coordinates\u2026",
+   "shortcut": null,
+   "id": "filter.distort.polarCoordinates"
+  },
+  {
+   "path": [
+    "Filter",
+    "Distort"
+   ],
+   "label": "Ripple\u2026",
+   "shortcut": null,
+   "id": "filter.distort.ripple"
+  },
+  {
+   "path": [
+    "Filter",
+    "Distort"
+   ],
+   "label": "Shear\u2026",
+   "shortcut": null,
+   "id": "filter.distort.shear"
+  },
+  {
+   "path": [
+    "Filter",
+    "Distort"
+   ],
+   "label": "Spherize\u2026",
+   "shortcut": null,
+   "id": "filter.distort.spherize"
+  },
+  {
+   "path": [
+    "Filter",
+    "Distort"
+   ],
+   "label": "Twirl\u2026",
+   "shortcut": null,
+   "id": "filter.distort.twirl"
+  },
+  {
+   "path": [
+    "Filter",
+    "Distort"
+   ],
+   "label": "Wave\u2026",
+   "shortcut": null,
+   "id": "filter.distort.wave"
+  },
+  {
+   "path": [
+    "Filter",
+    "Distort"
+   ],
+   "label": "ZigZag\u2026",
+   "shortcut": null,
+   "id": "filter.distort.zigZag"
+  },
+  {
+   "path": [
+    "Filter",
+    "Noise"
+   ],
+   "label": "Add Noise\u2026",
+   "shortcut": null,
+   "id": "filter.noise.addNoise"
+  },
+  {
+   "path": [
+    "Filter",
+    "Noise"
+   ],
+   "label": "Despeckle",
+   "shortcut": null,
+   "id": "filter.noise.despeckle"
+  },
+  {
+   "path": [
+    "Filter",
+    "Noise"
+   ],
+   "label": "Dust & Scratches\u2026",
+   "shortcut": null,
+   "id": "filter.noise.dustAndScratches"
+  },
+  {
+   "path": [
+    "Filter",
+    "Noise"
+   ],
+   "label": "Median\u2026",
+   "shortcut": null,
+   "id": "filter.noise.median"
+  },
+  {
+   "path": [
+    "Filter",
+    "Noise"
+   ],
+   "label": "Reduce Noise\u2026",
+   "shortcut": null,
+   "id": "filter.noise.reduceNoise"
+  },
+  {
+   "path": [
+    "Filter",
+    "Pixelate"
+   ],
+   "label": "Color Halftone\u2026",
+   "shortcut": null,
+   "id": "filter.pixelate.colorHalftone"
+  },
+  {
+   "path": [
+    "Filter",
+    "Pixelate"
+   ],
+   "label": "Crystallize\u2026",
+   "shortcut": null,
+   "id": "filter.pixelate.crystallize"
+  },
+  {
+   "path": [
+    "Filter",
+    "Pixelate"
+   ],
+   "label": "Facet",
+   "shortcut": null,
+   "id": "filter.pixelate.facet"
+  },
+  {
+   "path": [
+    "Filter",
+    "Pixelate"
+   ],
+   "label": "Fragment",
+   "shortcut": null,
+   "id": "filter.pixelate.fragment"
+  },
+  {
+   "path": [
+    "Filter",
+    "Pixelate"
+   ],
+   "label": "Mezzotint\u2026",
+   "shortcut": null,
+   "id": "filter.pixelate.mezzotint"
+  },
+  {
+   "path": [
+    "Filter",
+    "Pixelate"
+   ],
+   "label": "Mosaic\u2026",
+   "shortcut": null,
+   "id": "filter.pixelate.mosaic"
+  },
+  {
+   "path": [
+    "Filter",
+    "Pixelate"
+   ],
+   "label": "Pointillize\u2026",
+   "shortcut": null,
+   "id": "filter.pixelate.pointillize"
+  },
+  {
+   "path": [
+    "Filter",
+    "Render"
+   ],
+   "label": "Flame\u2026",
+   "shortcut": null,
+   "id": "filter.render.flame"
+  },
+  {
+   "path": [
+    "Filter",
+    "Render"
+   ],
+   "label": "Picture Frame\u2026",
+   "shortcut": null,
+   "id": "filter.render.pictureFrame"
+  },
+  {
+   "path": [
+    "Filter",
+    "Render"
+   ],
+   "label": "Tree\u2026",
+   "shortcut": null,
+   "id": "filter.render.tree"
+  },
+  {
+   "path": [
+    "Filter",
+    "Render"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Filter",
+    "Render"
+   ],
+   "label": "Clouds",
+   "shortcut": null,
+   "id": "filter.render.clouds"
+  },
+  {
+   "path": [
+    "Filter",
+    "Render"
+   ],
+   "label": "Difference Clouds",
+   "shortcut": null,
+   "id": "filter.render.differenceClouds"
+  },
+  {
+   "path": [
+    "Filter",
+    "Render"
+   ],
+   "label": "Fibers\u2026",
+   "shortcut": null,
+   "id": "filter.render.fibers"
+  },
+  {
+   "path": [
+    "Filter",
+    "Render"
+   ],
+   "label": "Lens Flare\u2026",
+   "shortcut": null,
+   "id": "filter.render.lensFlare"
+  },
+  {
+   "path": [
+    "Filter",
+    "Render"
+   ],
+   "label": "Lighting Effects\u2026",
+   "shortcut": null,
+   "id": "filter.render.lightingEffects"
+  },
+  {
+   "path": [
+    "Filter",
+    "Sharpen"
+   ],
+   "label": "Sharpen",
+   "shortcut": null,
+   "id": "filter.sharpen.sharpen"
+  },
+  {
+   "path": [
+    "Filter",
+    "Sharpen"
+   ],
+   "label": "Sharpen Edges",
+   "shortcut": null,
+   "id": "filter.sharpen.sharpenEdges"
+  },
+  {
+   "path": [
+    "Filter",
+    "Sharpen"
+   ],
+   "label": "Sharpen More",
+   "shortcut": null,
+   "id": "filter.sharpen.sharpenMore"
+  },
+  {
+   "path": [
+    "Filter",
+    "Sharpen"
+   ],
+   "label": "Smart Sharpen\u2026",
+   "shortcut": null,
+   "id": "filter.sharpen.smartSharpen"
+  },
+  {
+   "path": [
+    "Filter",
+    "Sharpen"
+   ],
+   "label": "Unsharp Mask\u2026",
+   "shortcut": null,
+   "id": "filter.sharpen.unsharpMask"
+  },
+  {
+   "path": [
+    "Filter",
+    "Stylize"
+   ],
+   "label": "Diffuse\u2026",
+   "shortcut": null,
+   "id": "filter.stylize.diffuse"
+  },
+  {
+   "path": [
+    "Filter",
+    "Stylize"
+   ],
+   "label": "Emboss\u2026",
+   "shortcut": null,
+   "id": "filter.stylize.emboss"
+  },
+  {
+   "path": [
+    "Filter",
+    "Stylize"
+   ],
+   "label": "Extrude\u2026",
+   "shortcut": null,
+   "id": "filter.stylize.extrude"
+  },
+  {
+   "path": [
+    "Filter",
+    "Stylize"
+   ],
+   "label": "Find Edges",
+   "shortcut": null,
+   "id": "filter.stylize.findEdges"
+  },
+  {
+   "path": [
+    "Filter",
+    "Stylize"
+   ],
+   "label": "Oil Paint\u2026",
+   "shortcut": null,
+   "id": "filter.stylize.oilPaint"
+  },
+  {
+   "path": [
+    "Filter",
+    "Stylize"
+   ],
+   "label": "Solarize",
+   "shortcut": null,
+   "id": "filter.stylize.solarize"
+  },
+  {
+   "path": [
+    "Filter",
+    "Stylize"
+   ],
+   "label": "Tiles\u2026",
+   "shortcut": null,
+   "id": "filter.stylize.tiles"
+  },
+  {
+   "path": [
+    "Filter",
+    "Stylize"
+   ],
+   "label": "Trace Contour\u2026",
+   "shortcut": null,
+   "id": "filter.stylize.traceContour"
+  },
+  {
+   "path": [
+    "Filter",
+    "Stylize"
+   ],
+   "label": "Wind\u2026",
+   "shortcut": null,
+   "id": "filter.stylize.wind"
+  },
+  {
+   "path": [
+    "Filter",
+    "Video"
+   ],
+   "label": "De-Interlace\u2026",
+   "shortcut": null,
+   "id": "filter.video.deInterlace"
+  },
+  {
+   "path": [
+    "Filter",
+    "Video"
+   ],
+   "label": "NTSC Colors",
+   "shortcut": null,
+   "id": "filter.video.ntscColors"
+  },
+  {
+   "path": [
+    "Filter",
+    "Other"
+   ],
+   "label": "Custom\u2026",
+   "shortcut": null,
+   "id": "filter.other.custom"
+  },
+  {
+   "path": [
+    "Filter",
+    "Other"
+   ],
+   "label": "HSB/HSL",
+   "shortcut": null,
+   "id": "filter.other.hsbHsl"
+  },
+  {
+   "path": [
+    "Filter",
+    "Other"
+   ],
+   "label": "High Pass\u2026",
+   "shortcut": null,
+   "id": "filter.other.highPass"
+  },
+  {
+   "path": [
+    "Filter",
+    "Other"
+   ],
+   "label": "Maximum\u2026",
+   "shortcut": null,
+   "id": "filter.other.maximum"
+  },
+  {
+   "path": [
+    "Filter",
+    "Other"
+   ],
+   "label": "Minimum\u2026",
+   "shortcut": null,
+   "id": "filter.other.minimum"
+  },
+  {
+   "path": [
+    "Filter",
+    "Other"
+   ],
+   "label": "Offset\u2026",
+   "shortcut": null,
+   "id": "filter.other.offset"
+  },
+  {
+   "path": [
+    "View",
+    "Proof Setup"
+   ],
+   "label": "Custom\u2026",
+   "shortcut": null,
+   "id": "view.proofSetup.custom"
+  },
+  {
+   "path": [
+    "View",
+    "Proof Setup"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "View",
+    "Proof Setup"
+   ],
+   "label": "Working CMYK",
+   "shortcut": null,
+   "id": "view.proofSetup.workingCmyk"
+  },
+  {
+   "path": [
+    "View",
+    "Proof Setup"
+   ],
+   "label": "Working Cyan Plate",
+   "shortcut": null,
+   "id": "view.proofSetup.workingCyanPlate"
+  },
+  {
+   "path": [
+    "View",
+    "Proof Setup"
+   ],
+   "label": "Working Magenta Plate",
+   "shortcut": null,
+   "id": "view.proofSetup.workingMagentaPlate"
+  },
+  {
+   "path": [
+    "View",
+    "Proof Setup"
+   ],
+   "label": "Working Yellow Plate",
+   "shortcut": null,
+   "id": "view.proofSetup.workingYellowPlate"
+  },
+  {
+   "path": [
+    "View",
+    "Proof Setup"
+   ],
+   "label": "Working Black Plate",
+   "shortcut": null,
+   "id": "view.proofSetup.workingBlackPlate"
+  },
+  {
+   "path": [
+    "View",
+    "Proof Setup"
+   ],
+   "label": "Working CMY Plates",
+   "shortcut": null,
+   "id": "view.proofSetup.workingCmyPlate"
+  },
+  {
+   "path": [
+    "View",
+    "Proof Setup"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "View",
+    "Proof Setup"
+   ],
+   "label": "Legacy Macintosh RGB (Gamma 1.8)",
+   "shortcut": null,
+   "id": "view.proofSetup.legacyMacintoshRgb"
+  },
+  {
+   "path": [
+    "View",
+    "Proof Setup"
+   ],
+   "label": "Internet Standard RGB (sRGB)",
+   "shortcut": null,
+   "id": "view.proofSetup.internetStandardRgb"
+  },
+  {
+   "path": [
+    "View",
+    "Proof Setup"
+   ],
+   "label": "Monitor RGB",
+   "shortcut": null,
+   "id": "view.proofSetup.monitorRgb"
+  },
+  {
+   "path": [
+    "View",
+    "Proof Setup"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "View",
+    "Proof Setup"
+   ],
+   "label": "Color Blindness - Protanopia-type",
+   "shortcut": null,
+   "id": "view.proofSetup.colorBlindnessProtanopia"
+  },
+  {
+   "path": [
+    "View",
+    "Proof Setup"
+   ],
+   "label": "Color Blindness - Deuteranopia-type",
+   "shortcut": null,
+   "id": "view.proofSetup.colorBlindnessDeuteranopia"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "Proof Colors",
+   "shortcut": "Cmd+Y",
+   "id": "view.proofColors"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "Gamut Warning",
+   "shortcut": "Cmd+Shift+Y",
+   "id": "view.gamutWarning"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "View",
+    "Pixel Aspect Ratio"
+   ],
+   "label": "Custom Pixel Aspect Ratio\u2026",
+   "shortcut": null,
+   "id": "view.pixelAspectRatio.custom"
+  },
+  {
+   "path": [
+    "View",
+    "Pixel Aspect Ratio"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "View",
+    "Pixel Aspect Ratio"
+   ],
+   "label": "Square",
+   "shortcut": null,
+   "id": "view.pixelAspectRatio.square"
+  },
+  {
+   "path": [
+    "View",
+    "Pixel Aspect Ratio"
+   ],
+   "label": "D1/DV NTSC (0.91)",
+   "shortcut": null,
+   "id": "view.pixelAspectRatio.d1DvNtsc"
+  },
+  {
+   "path": [
+    "View",
+    "Pixel Aspect Ratio"
+   ],
+   "label": "D1/DV PAL (1.09)",
+   "shortcut": null,
+   "id": "view.pixelAspectRatio.d1DvPal"
+  },
+  {
+   "path": [
+    "View",
+    "Pixel Aspect Ratio"
+   ],
+   "label": "D1/DV NTSC Widescreen (1.21)",
+   "shortcut": null,
+   "id": "view.pixelAspectRatio.d1DvNtscWidescreen"
+  },
+  {
+   "path": [
+    "View",
+    "Pixel Aspect Ratio"
+   ],
+   "label": "HDV 1080/DVCPRO HD 720 (1.33)",
+   "shortcut": null,
+   "id": "view.pixelAspectRatio.hdv1080"
+  },
+  {
+   "path": [
+    "View",
+    "Pixel Aspect Ratio"
+   ],
+   "label": "D1/DV PAL Widescreen (1.46)",
+   "shortcut": null,
+   "id": "view.pixelAspectRatio.d1DvPalWidescreen"
+  },
+  {
+   "path": [
+    "View",
+    "Pixel Aspect Ratio"
+   ],
+   "label": "DVCPRO HD 1080/HDV 1080 (1.5)",
+   "shortcut": null,
+   "id": "view.pixelAspectRatio.dvcproHd1080"
+  },
+  {
+   "path": [
+    "View",
+    "Pixel Aspect Ratio"
+   ],
+   "label": "Anamorphic 2:1 (2)",
+   "shortcut": null,
+   "id": "view.pixelAspectRatio.anamorphic2To1"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "Pixel Aspect Ratio Correction",
+   "shortcut": null,
+   "id": "view.pixelAspectRatioCorrection"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "32-bit Preview Options\u2026",
+   "shortcut": null,
+   "id": "view.thirtyTwoBitPreviewOptions"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "Zoom In",
+   "shortcut": "Cmd+=",
+   "id": "view.zoomIn"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "Zoom Out",
+   "shortcut": "Cmd+-",
+   "id": "view.zoomOut"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "Fit on Screen",
+   "shortcut": "Cmd+0",
+   "id": "view.fitOnScreen"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "Fit Layer(s) on Screen",
+   "shortcut": null,
+   "id": "view.fitLayersOnScreen"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "Fit Artboard on Screen",
+   "shortcut": null,
+   "id": "view.fitArtboardOnScreen"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "100%",
+   "shortcut": "Cmd+1",
+   "id": "view.actualPixels"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "200%",
+   "shortcut": null,
+   "id": "view.twoHundredPercent"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "Print Size",
+   "shortcut": null,
+   "id": "view.printSize"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "Flip Horizontal",
+   "shortcut": null,
+   "id": "view.flipHorizontal"
+  },
+  {
+   "path": [
+    "View",
+    "Screen Mode"
+   ],
+   "label": "Standard Screen Mode",
+   "shortcut": null,
+   "id": "view.screenMode.standard"
+  },
+  {
+   "path": [
+    "View",
+    "Screen Mode"
+   ],
+   "label": "Full Screen Mode With Menu Bar",
+   "shortcut": null,
+   "id": "view.screenMode.fullScreenWithMenuBar"
+  },
+  {
+   "path": [
+    "View",
+    "Screen Mode"
+   ],
+   "label": "Full Screen Mode",
+   "shortcut": null,
+   "id": "view.screenMode.fullScreen"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "Extras",
+   "shortcut": "Cmd+H",
+   "id": "view.extras"
+  },
+  {
+   "path": [
+    "View",
+    "Show"
+   ],
+   "label": "Layer Edges",
+   "shortcut": null,
+   "id": "view.show.layerEdges"
+  },
+  {
+   "path": [
+    "View",
+    "Show"
+   ],
+   "label": "Selection Edges",
+   "shortcut": null,
+   "id": "view.show.selectionEdges"
+  },
+  {
+   "path": [
+    "View",
+    "Show"
+   ],
+   "label": "Target Path",
+   "shortcut": "Cmd+Shift+H",
+   "id": "view.show.targetPath"
+  },
+  {
+   "path": [
+    "View",
+    "Show"
+   ],
+   "label": "Grid",
+   "shortcut": "Cmd+'",
+   "id": "view.show.grid"
+  },
+  {
+   "path": [
+    "View",
+    "Show"
+   ],
+   "label": "Guides",
+   "shortcut": "Cmd+;",
+   "id": "view.show.guides"
+  },
+  {
+   "path": [
+    "View",
+    "Show"
+   ],
+   "label": "Canvas Guides",
+   "shortcut": null,
+   "id": "view.show.canvasGuides"
+  },
+  {
+   "path": [
+    "View",
+    "Show"
+   ],
+   "label": "Artboard Guides",
+   "shortcut": null,
+   "id": "view.show.artboardGuides"
+  },
+  {
+   "path": [
+    "View",
+    "Show"
+   ],
+   "label": "Count",
+   "shortcut": null,
+   "id": "view.show.count"
+  },
+  {
+   "path": [
+    "View",
+    "Show"
+   ],
+   "label": "Smart Guides",
+   "shortcut": null,
+   "id": "view.show.smartGuides"
+  },
+  {
+   "path": [
+    "View",
+    "Show"
+   ],
+   "label": "Slices",
+   "shortcut": null,
+   "id": "view.show.slices"
+  },
+  {
+   "path": [
+    "View",
+    "Show"
+   ],
+   "label": "Notes",
+   "shortcut": null,
+   "id": "view.show.notes"
+  },
+  {
+   "path": [
+    "View",
+    "Show"
+   ],
+   "label": "Pixel Grid",
+   "shortcut": null,
+   "id": "view.show.pixelGrid"
+  },
+  {
+   "path": [
+    "View",
+    "Show"
+   ],
+   "label": "Brush Preview",
+   "shortcut": null,
+   "id": "view.show.brushPreview"
+  },
+  {
+   "path": [
+    "View",
+    "Show"
+   ],
+   "label": "Mesh",
+   "shortcut": null,
+   "id": "view.show.mesh"
+  },
+  {
+   "path": [
+    "View",
+    "Show"
+   ],
+   "label": "Edit Pins",
+   "shortcut": null,
+   "id": "view.show.editPins"
+  },
+  {
+   "path": [
+    "View",
+    "Show"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "View",
+    "Show"
+   ],
+   "label": "All",
+   "shortcut": null,
+   "id": "view.show.all"
+  },
+  {
+   "path": [
+    "View",
+    "Show"
+   ],
+   "label": "Show Extras Options\u2026",
+   "shortcut": null,
+   "id": "view.show.showExtrasOptions"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "Rulers",
+   "shortcut": "Cmd+R",
+   "id": "view.rulers"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "Snap",
+   "shortcut": "Cmd+Shift+;",
+   "id": "view.snap"
+  },
+  {
+   "path": [
+    "View",
+    "Snap To"
+   ],
+   "label": "Guides",
+   "shortcut": null,
+   "id": "view.snapTo.guides"
+  },
+  {
+   "path": [
+    "View",
+    "Snap To"
+   ],
+   "label": "Grid",
+   "shortcut": null,
+   "id": "view.snapTo.grid"
+  },
+  {
+   "path": [
+    "View",
+    "Snap To"
+   ],
+   "label": "Layers",
+   "shortcut": null,
+   "id": "view.snapTo.layers"
+  },
+  {
+   "path": [
+    "View",
+    "Snap To"
+   ],
+   "label": "Slices",
+   "shortcut": null,
+   "id": "view.snapTo.slices"
+  },
+  {
+   "path": [
+    "View",
+    "Snap To"
+   ],
+   "label": "Document Bounds",
+   "shortcut": null,
+   "id": "view.snapTo.documentBounds"
+  },
+  {
+   "path": [
+    "View",
+    "Snap To"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "View",
+    "Snap To"
+   ],
+   "label": "All",
+   "shortcut": null,
+   "id": "view.snapTo.all"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "View",
+    "Guides"
+   ],
+   "label": "Edit Selected Guides",
+   "shortcut": null,
+   "id": "view.editSelectedGuides"
+  },
+  {
+   "path": [
+    "View",
+    "Guides"
+   ],
+   "label": "Lock Guides",
+   "shortcut": "Cmd+Alt+;",
+   "id": "view.lockGuides"
+  },
+  {
+   "path": [
+    "View",
+    "Guides"
+   ],
+   "label": "Clear Guides",
+   "shortcut": null,
+   "id": "view.clearGuides"
+  },
+  {
+   "path": [
+    "View",
+    "Guides"
+   ],
+   "label": "Clear Selected Guides",
+   "shortcut": null,
+   "id": "view.clearSelectedGuides"
+  },
+  {
+   "path": [
+    "View",
+    "Guides"
+   ],
+   "label": "Clear Selected Artboard Guides",
+   "shortcut": null,
+   "id": "view.clearSelectedArtboardGuides"
+  },
+  {
+   "path": [
+    "View",
+    "Guides"
+   ],
+   "label": "Clear Canvas Guides",
+   "shortcut": null,
+   "id": "view.clearCanvasGuides"
+  },
+  {
+   "path": [
+    "View",
+    "Guides"
+   ],
+   "label": "New Guide\u2026",
+   "shortcut": null,
+   "id": "view.newGuide"
+  },
+  {
+   "path": [
+    "View",
+    "Guides"
+   ],
+   "label": "New Guide Layout\u2026",
+   "shortcut": null,
+   "id": "view.newGuideLayout"
+  },
+  {
+   "path": [
+    "View",
+    "Guides"
+   ],
+   "label": "New Guides From Shape",
+   "shortcut": null,
+   "id": "view.newGuidesFromShape"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "Lock Slices",
+   "shortcut": null,
+   "id": "view.lockSlices"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "Clear Slices",
+   "shortcut": null,
+   "id": "view.clearSlices"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "Pattern Preview",
+   "shortcut": null,
+   "id": "view.patternPreview"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "Pixel Art Preview",
+   "shortcut": null,
+   "id": "view.pixelArtPreview"
+  },
+  {
+   "path": [
+    "Window",
+    "Arrange"
+   ],
+   "label": "Tile All Vertically",
+   "shortcut": null,
+   "id": "window.arrange.tileAllVertically"
+  },
+  {
+   "path": [
+    "Window",
+    "Arrange"
+   ],
+   "label": "Tile All Horizontally",
+   "shortcut": null,
+   "id": "window.arrange.tileAllHorizontally"
+  },
+  {
+   "path": [
+    "Window",
+    "Arrange"
+   ],
+   "label": "2-up Vertical",
+   "shortcut": null,
+   "id": "window.arrange.twoUpVertical"
+  },
+  {
+   "path": [
+    "Window",
+    "Arrange"
+   ],
+   "label": "2-up Horizontal",
+   "shortcut": null,
+   "id": "window.arrange.twoUpHorizontal"
+  },
+  {
+   "path": [
+    "Window",
+    "Arrange"
+   ],
+   "label": "3-up Vertical",
+   "shortcut": null,
+   "id": "window.arrange.threeUpVertical"
+  },
+  {
+   "path": [
+    "Window",
+    "Arrange"
+   ],
+   "label": "3-up Horizontal",
+   "shortcut": null,
+   "id": "window.arrange.threeUpHorizontal"
+  },
+  {
+   "path": [
+    "Window",
+    "Arrange"
+   ],
+   "label": "3-up Stacked",
+   "shortcut": null,
+   "id": "window.arrange.threeUpStacked"
+  },
+  {
+   "path": [
+    "Window",
+    "Arrange"
+   ],
+   "label": "4-up",
+   "shortcut": null,
+   "id": "window.arrange.fourUp"
+  },
+  {
+   "path": [
+    "Window",
+    "Arrange"
+   ],
+   "label": "6-up",
+   "shortcut": null,
+   "id": "window.arrange.sixUp"
+  },
+  {
+   "path": [
+    "Window",
+    "Arrange"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Window",
+    "Arrange"
+   ],
+   "label": "Consolidate All to Tabs",
+   "shortcut": null,
+   "id": "window.arrange.consolidateAllToTabs"
+  },
+  {
+   "path": [
+    "Window",
+    "Arrange"
+   ],
+   "label": "Cascade",
+   "shortcut": null,
+   "id": "window.arrange.cascade"
+  },
+  {
+   "path": [
+    "Window",
+    "Arrange"
+   ],
+   "label": "Tile",
+   "shortcut": null,
+   "id": "window.arrange.tile"
+  },
+  {
+   "path": [
+    "Window",
+    "Arrange"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Window",
+    "Arrange"
+   ],
+   "label": "Float in Window",
+   "shortcut": null,
+   "id": "window.arrange.floatInWindow"
+  },
+  {
+   "path": [
+    "Window",
+    "Arrange"
+   ],
+   "label": "Float All in Windows",
+   "shortcut": null,
+   "id": "window.arrange.floatAllInWindows"
+  },
+  {
+   "path": [
+    "Window",
+    "Arrange"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Window",
+    "Arrange"
+   ],
+   "label": "New Window",
+   "shortcut": null,
+   "id": "window.arrange.newWindowForDocument"
+  },
+  {
+   "path": [
+    "Window",
+    "Arrange"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Window",
+    "Arrange"
+   ],
+   "label": "Match Zoom",
+   "shortcut": null,
+   "id": "window.arrange.matchZoom"
+  },
+  {
+   "path": [
+    "Window",
+    "Arrange"
+   ],
+   "label": "Match Location",
+   "shortcut": null,
+   "id": "window.arrange.matchLocation"
+  },
+  {
+   "path": [
+    "Window",
+    "Arrange"
+   ],
+   "label": "Match Rotation",
+   "shortcut": null,
+   "id": "window.arrange.matchRotation"
+  },
+  {
+   "path": [
+    "Window",
+    "Arrange"
+   ],
+   "label": "Match All",
+   "shortcut": null,
+   "id": "window.arrange.matchAll"
+  },
+  {
+   "path": [
+    "Window",
+    "Workspace"
+   ],
+   "label": "Essentials",
+   "shortcut": null,
+   "id": "window.workspace.essentials"
+  },
+  {
+   "path": [
+    "Window",
+    "Workspace"
+   ],
+   "label": "Photography",
+   "shortcut": null,
+   "id": "window.workspace.photography"
+  },
+  {
+   "path": [
+    "Window",
+    "Workspace"
+   ],
+   "label": "Painting",
+   "shortcut": null,
+   "id": "window.workspace.painting"
+  },
+  {
+   "path": [
+    "Window",
+    "Workspace"
+   ],
+   "label": "Pixel Art",
+   "shortcut": null,
+   "id": "window.workspace.pixelArt"
+  },
+  {
+   "path": [
+    "Window",
+    "Workspace"
+   ],
+   "label": "Graphic and Web",
+   "shortcut": null,
+   "id": "window.workspace.graphicAndWeb"
+  },
+  {
+   "path": [
+    "Window",
+    "Workspace"
+   ],
+   "label": "Motion",
+   "shortcut": null,
+   "id": "window.workspace.motion"
+  },
+  {
+   "path": [
+    "Window",
+    "Workspace"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Window",
+    "Workspace"
+   ],
+   "label": "Reset Workspace",
+   "shortcut": null,
+   "id": "window.workspace.resetWorkspace"
+  },
+  {
+   "path": [
+    "Window",
+    "Workspace"
+   ],
+   "label": "New Workspace\u2026",
+   "shortcut": null,
+   "id": "window.workspace.newWorkspace"
+  },
+  {
+   "path": [
+    "Window",
+    "Workspace"
+   ],
+   "label": "Delete Workspace\u2026",
+   "shortcut": null,
+   "id": "window.workspace.deleteWorkspace"
+  },
+  {
+   "path": [
+    "Window",
+    "Workspace"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Window",
+    "Workspace"
+   ],
+   "label": "Keyboard Shortcuts\u2026",
+   "shortcut": "Cmd+Alt+Shift+K",
+   "id": "edit.keyboardShortcuts"
+  },
+  {
+   "path": [
+    "Window",
+    "Workspace"
+   ],
+   "label": "Lock Workspace",
+   "shortcut": null,
+   "id": "window.workspace.lockWorkspace"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Actions",
+   "shortcut": "Alt+F9",
+   "id": "window.panel.actions"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Adjustments",
+   "shortcut": null,
+   "id": "window.panel.adjustments"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Brush Settings",
+   "shortcut": "F5",
+   "id": "window.panel.brushSettings"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Brushes",
+   "shortcut": null,
+   "id": "window.panel.brushes"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Channels",
+   "shortcut": null,
+   "id": "window.panel.channels"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Character",
+   "shortcut": null,
+   "id": "window.panel.character"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Character Styles",
+   "shortcut": null,
+   "id": "window.panel.characterStyles"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Clone Source",
+   "shortcut": null,
+   "id": "window.panel.cloneSource"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Color",
+   "shortcut": "F6",
+   "id": "window.panel.color"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Glyphs",
+   "shortcut": null,
+   "id": "window.panel.glyphs"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Gradients",
+   "shortcut": null,
+   "id": "window.panel.gradients"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Histogram",
+   "shortcut": null,
+   "id": "window.panel.histogram"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "History",
+   "shortcut": null,
+   "id": "window.panel.history"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Info",
+   "shortcut": "F8",
+   "id": "window.panel.info"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Layer Comps",
+   "shortcut": null,
+   "id": "window.panel.layerComps"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Layers",
+   "shortcut": "F7",
+   "id": "window.panel.layers"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Measurement Log",
+   "shortcut": null,
+   "id": "window.panel.measurementLog"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Modifier Keys",
+   "shortcut": null,
+   "id": "window.panel.modifierKeys"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Navigator",
+   "shortcut": null,
+   "id": "window.panel.navigator"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Notes",
+   "shortcut": null,
+   "id": "window.panel.notes"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Paragraph",
+   "shortcut": null,
+   "id": "window.panel.paragraph"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Paragraph Styles",
+   "shortcut": null,
+   "id": "window.panel.paragraphStyles"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Paths",
+   "shortcut": null,
+   "id": "window.panel.paths"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Patterns",
+   "shortcut": null,
+   "id": "window.panel.patterns"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Properties",
+   "shortcut": null,
+   "id": "window.panel.properties"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Shapes",
+   "shortcut": null,
+   "id": "window.panel.shapes"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Styles",
+   "shortcut": null,
+   "id": "window.panel.styles"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Swatches",
+   "shortcut": null,
+   "id": "window.panel.swatches"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Timeline",
+   "shortcut": null,
+   "id": "window.panel.timeline"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Asset Search",
+   "shortcut": null,
+   "id": "window.panel.assets"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Tool Presets",
+   "shortcut": null,
+   "id": "window.panel.toolPresets"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "---",
+   "shortcut": null,
+   "id": "---"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Options",
+   "shortcut": null,
+   "id": "window.panel.options"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Tools",
+   "shortcut": null,
+   "id": "window.panel.tools"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Contextual Task Bar",
+   "shortcut": null,
+   "id": "window.panel.contextualTaskBar"
+  }
+ ],
+ "shell": [
+  {
+   "path": [],
+   "label": "Select Layer Under Cursor",
+   "shortcut": null,
+   "id": "layer.selectUnderCursor"
+  },
+  {
+   "path": [],
+   "label": "Transform Symmetry",
+   "shortcut": null,
+   "id": "ui.symmetryTransform"
+  },
+  {
+   "path": [],
+   "label": "Reset Tool",
+   "shortcut": null,
+   "id": "tool.reset"
+  },
+  {
+   "path": [],
+   "label": "Reset All Tools",
+   "shortcut": null,
+   "id": "tool.resetAll"
+  },
+  {
+   "path": [],
+   "label": "Change Panel Group",
+   "shortcut": null,
+   "id": "window.panel.group"
+  },
+  {
+   "path": [],
+   "label": "Change Panel Layout",
+   "shortcut": null,
+   "id": "window.panel.layout"
+  },
+  {
+   "path": [],
+   "label": "Move Panel",
+   "shortcut": null,
+   "id": "window.panel.move"
+  },
+  {
+   "path": [],
+   "label": "Float Panel",
+   "shortcut": null,
+   "id": "window.panel.float"
+  },
+  {
+   "path": [],
+   "label": "Dock Panel",
+   "shortcut": null,
+   "id": "window.panel.dock"
+  },
+  {
+   "path": [],
+   "label": "Activate Panel",
+   "shortcut": null,
+   "id": "window.panel.activate"
+  },
+  {
+   "path": [],
+   "label": "Close Panel",
+   "shortcut": null,
+   "id": "window.panel.close"
+  },
+  {
+   "path": [],
+   "label": "Close Tab Group",
+   "shortcut": null,
+   "id": "window.panel.closeGroup"
+  },
+  {
+   "path": [],
+   "label": "Close Other Panels in Group",
+   "shortcut": null,
+   "id": "window.panel.closeOthers"
+  },
+  {
+   "path": [],
+   "label": "Minimize Panel",
+   "shortcut": null,
+   "id": "window.panel.minimize"
+  },
+  {
+   "path": [],
+   "label": "Collapse to Icons",
+   "shortcut": null,
+   "id": "window.panel.iconic"
+  },
+  {
+   "path": [],
+   "label": "Open Panel in Own Window",
+   "shortcut": null,
+   "id": "window.panel.window"
+  },
+  {
+   "path": [],
+   "label": "Arrange Panels",
+   "shortcut": null,
+   "id": "ui.dock"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "Open\u2026",
+   "shortcut": "Cmd+O",
+   "id": "file.open"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "Save",
+   "shortcut": "Cmd+S",
+   "id": "file.save"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "Save As\u2026",
+   "shortcut": "Cmd+Shift+S",
+   "id": "file.saveAs"
+  },
+  {
+   "path": [
+    "File"
+   ],
+   "label": "Exit",
+   "shortcut": "Cmd+Q",
+   "id": "file.exit"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Free Transform",
+   "shortcut": "Cmd+T",
+   "id": "edit.freeTransform"
+  },
+  {
+   "path": [
+    "File",
+    "Export"
+   ],
+   "label": "Export As\u2026",
+   "shortcut": "Cmd+Alt+Shift+W",
+   "id": "file.export.exportAs"
+  },
+  {
+   "path": [
+    "File",
+    "Export"
+   ],
+   "label": "Quick Export as PNG",
+   "shortcut": null,
+   "id": "file.export.quickExportAsPng"
+  },
+  {
+   "path": [
+    "Edit",
+    "Transform"
+   ],
+   "label": "Scale",
+   "shortcut": null,
+   "id": "edit.transform.scale"
+  },
+  {
+   "path": [
+    "Edit",
+    "Transform"
+   ],
+   "label": "Rotate",
+   "shortcut": null,
+   "id": "edit.transform.rotate"
+  },
+  {
+   "path": [
+    "Edit",
+    "Transform"
+   ],
+   "label": "Skew",
+   "shortcut": null,
+   "id": "edit.transform.skew"
+  },
+  {
+   "path": [
+    "Edit",
+    "Transform"
+   ],
+   "label": "Distort",
+   "shortcut": null,
+   "id": "edit.transform.distort"
+  },
+  {
+   "path": [
+    "Edit",
+    "Transform"
+   ],
+   "label": "Perspective",
+   "shortcut": null,
+   "id": "edit.transform.perspective"
+  },
+  {
+   "path": [
+    "Select"
+   ],
+   "label": "Select and Mask\u2026",
+   "shortcut": "Cmd+Alt+R",
+   "id": "select.selectAndMask"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "Rulers",
+   "shortcut": "Cmd+R",
+   "id": "view.rulers"
+  },
+  {
+   "path": [
+    "View",
+    "Show"
+   ],
+   "label": "Grid",
+   "shortcut": "Cmd+'",
+   "id": "view.show.grid"
+  },
+  {
+   "path": [
+    "View",
+    "Show"
+   ],
+   "label": "Guides",
+   "shortcut": "Cmd+;",
+   "id": "view.show.guides"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "Snap",
+   "shortcut": "Cmd+Shift+;",
+   "id": "view.snap"
+  },
+  {
+   "path": [
+    "View",
+    "Guides"
+   ],
+   "label": "Lock Guides",
+   "shortcut": "Cmd+Alt+;",
+   "id": "view.lockGuides"
+  },
+  {
+   "path": [
+    "View",
+    "Guides"
+   ],
+   "label": "Edit Selected Guides",
+   "shortcut": null,
+   "id": "view.editSelectedGuides"
+  },
+  {
+   "path": [
+    "View",
+    "Guides"
+   ],
+   "label": "Clear Selected Guides",
+   "shortcut": null,
+   "id": "view.clearSelectedGuides"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "Extras",
+   "shortcut": "Cmd+H",
+   "id": "view.extras"
+  },
+  {
+   "path": [
+    "View",
+    "Show"
+   ],
+   "label": "Target Path",
+   "shortcut": "Cmd+Shift+H",
+   "id": "view.show.targetPath"
+  },
+  {
+   "path": [],
+   "label": "Cycle Screen Mode",
+   "shortcut": "F",
+   "id": "view.screenMode.cycle"
+  },
+  {
+   "path": [],
+   "label": "Darken Interface",
+   "shortcut": "Cmd+Shift+F1",
+   "id": "view.darkenInterface"
+  },
+  {
+   "path": [],
+   "label": "Lighten Interface",
+   "shortcut": "Cmd+Shift+F2",
+   "id": "view.lightenInterface"
+  },
+  {
+   "path": [],
+   "label": "Free Transform a Copy",
+   "shortcut": "Cmd+Alt+T",
+   "id": "edit.freeTransformCopy"
+  },
+  {
+   "path": [],
+   "label": "Edit Type",
+   "shortcut": null,
+   "id": "type.editText"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "Zoom In",
+   "shortcut": "Cmd+=",
+   "id": "view.zoomIn"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "Zoom Out",
+   "shortcut": "Cmd+-",
+   "id": "view.zoomOut"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "Fit on Screen",
+   "shortcut": "Cmd+0",
+   "id": "view.fitOnScreen"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "100%",
+   "shortcut": "Cmd+1",
+   "id": "view.actualPixels"
+  },
+  {
+   "path": [],
+   "label": "Rotate View",
+   "shortcut": null,
+   "id": "view.rotateView"
+  },
+  {
+   "path": [
+    "View"
+   ],
+   "label": "Reset View",
+   "shortcut": null,
+   "id": "view.resetView"
+  },
+  {
+   "path": [
+    "Window",
+    "Arrange"
+   ],
+   "label": "New Window",
+   "shortcut": null,
+   "id": "window.newWindowForDocument"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Layers",
+   "shortcut": "F7",
+   "id": "window.toggle.layers"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "History",
+   "shortcut": null,
+   "id": "window.toggle.history"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Properties",
+   "shortcut": null,
+   "id": "window.toggle.properties"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Color",
+   "shortcut": "F6",
+   "id": "window.toggle.color"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Brush Settings",
+   "shortcut": "F5",
+   "id": "window.toggle.brushSettings"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Brushes",
+   "shortcut": null,
+   "id": "window.toggle.brushes"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Navigator",
+   "shortcut": null,
+   "id": "window.toggle.navigator"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Tools",
+   "shortcut": null,
+   "id": "window.toggle.toolbar"
+  },
+  {
+   "path": [],
+   "label": "Show/Hide All Panels",
+   "shortcut": "Tab",
+   "id": "window.togglePanels"
+  },
+  {
+   "path": [],
+   "label": "Show/Hide Panels",
+   "shortcut": "Shift+Tab",
+   "id": "window.toggle.dock"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Options",
+   "shortcut": null,
+   "id": "window.toggle.options"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Contextual Task Bar",
+   "shortcut": null,
+   "id": "window.toggle.contextualTaskBar"
+  },
+  {
+   "path": [],
+   "label": "Next Document",
+   "shortcut": "Ctrl+Tab",
+   "id": "window.nextDocument"
+  },
+  {
+   "path": [],
+   "label": "Previous Document",
+   "shortcut": "Ctrl+Shift+Tab",
+   "id": "window.previousDocument"
+  },
+  {
+   "path": [
+    "Window"
+   ],
+   "label": "Next Appearance Mode",
+   "shortcut": null,
+   "id": "window.theme.toggle"
+  },
+  {
+   "path": [
+    "Window",
+    "Theme",
+    "Dark Theme"
+   ],
+   "label": "Pro",
+   "shortcut": null,
+   "id": "window.theme.pro"
+  },
+  {
+   "path": [
+    "Window",
+    "Theme",
+    "Dark Theme"
+   ],
+   "label": "Pro Medium Gray",
+   "shortcut": null,
+   "id": "window.theme.proMedium"
+  },
+  {
+   "path": [
+    "Window",
+    "Theme",
+    "Dark Theme"
+   ],
+   "label": "Studio",
+   "shortcut": null,
+   "id": "window.theme.studio"
+  },
+  {
+   "path": [
+    "Window",
+    "Theme",
+    "Dark Theme"
+   ],
+   "label": "Solarized",
+   "shortcut": null,
+   "id": "window.theme.solarizedDark"
+  },
+  {
+   "path": [
+    "Window",
+    "Theme",
+    "Dark Theme"
+   ],
+   "label": "Adwaita",
+   "shortcut": null,
+   "id": "window.theme.adwaitaDark"
+  },
+  {
+   "path": [
+    "Window",
+    "Theme",
+    "Dark Theme"
+   ],
+   "label": "Breeze",
+   "shortcut": null,
+   "id": "window.theme.breezeDark"
+  },
+  {
+   "path": [
+    "Window",
+    "Theme",
+    "Dark Theme"
+   ],
+   "label": "Soft",
+   "shortcut": null,
+   "id": "window.theme.softDark"
+  },
+  {
+   "path": [
+    "Window",
+    "Theme",
+    "Light Theme"
+   ],
+   "label": "Pro Light Gray",
+   "shortcut": null,
+   "id": "window.theme.proLightGray"
+  },
+  {
+   "path": [
+    "Window",
+    "Theme",
+    "Light Theme"
+   ],
+   "label": "Pro Light",
+   "shortcut": null,
+   "id": "window.theme.proLight"
+  },
+  {
+   "path": [
+    "Window",
+    "Theme",
+    "Light Theme"
+   ],
+   "label": "Studio",
+   "shortcut": null,
+   "id": "window.theme.studioLight"
+  },
+  {
+   "path": [
+    "Window",
+    "Theme",
+    "Light Theme"
+   ],
+   "label": "Classic",
+   "shortcut": null,
+   "id": "window.theme.classic"
+  },
+  {
+   "path": [
+    "Window",
+    "Theme",
+    "Light Theme"
+   ],
+   "label": "Adwaita",
+   "shortcut": null,
+   "id": "window.theme.adwaita"
+  },
+  {
+   "path": [
+    "Window",
+    "Theme",
+    "Light Theme"
+   ],
+   "label": "Breeze",
+   "shortcut": null,
+   "id": "window.theme.breezeLight"
+  },
+  {
+   "path": [
+    "Window",
+    "Theme",
+    "Light Theme"
+   ],
+   "label": "Soft",
+   "shortcut": null,
+   "id": "window.theme.softLight"
+  },
+  {
+   "path": [
+    "Window",
+    "Theme"
+   ],
+   "label": "Sync with system",
+   "shortcut": null,
+   "id": "window.theme.system"
+  },
+  {
+   "path": [
+    "Edit"
+   ],
+   "label": "Search\u2026",
+   "shortcut": "Cmd+F",
+   "id": "edit.search"
+  },
+  {
+   "path": [
+    "Help"
+   ],
+   "label": "Join the ArtCraft Discord\u2026",
+   "shortcut": null,
+   "id": "help.discord"
+  },
+  {
+   "path": [
+    "Help"
+   ],
+   "label": "PhotoCraft Website",
+   "shortcut": null,
+   "id": "help.website"
+  },
+  {
+   "path": [
+    "Help"
+   ],
+   "label": "ArtCraft Website",
+   "shortcut": null,
+   "id": "help.artcraftWebsite"
+  },
+  {
+   "path": [
+    "Help"
+   ],
+   "label": "PhotoCraft on GitHub",
+   "shortcut": null,
+   "id": "help.github"
+  },
+  {
+   "path": [
+    "Help"
+   ],
+   "label": "Report an Issue\u2026",
+   "shortcut": null,
+   "id": "help.reportIssue"
+  },
+  {
+   "path": [
+    "Help"
+   ],
+   "label": "System Info\u2026",
+   "shortcut": null,
+   "id": "help.systemInfo"
+  },
+  {
+   "path": [
+    "Help"
+   ],
+   "label": "About PhotoCraft",
+   "shortcut": null,
+   "id": "help.about"
+  }
+ ],
+ "tools": [
+  {
+   "name": "Move",
+   "label": "Move Tool",
+   "key": "V"
+  },
+  {
+   "name": "Artboard",
+   "label": "Artboard Tool",
+   "key": "V"
+  },
+  {
+   "name": "RectMarquee",
+   "label": "Rectangular Marquee Tool",
+   "key": "M"
+  },
+  {
+   "name": "EllipseMarquee",
+   "label": "Elliptical Marquee Tool",
+   "key": "M"
+  },
+  {
+   "name": "SingleRowMarquee",
+   "label": "Single Row Marquee Tool",
+   "key": ""
+  },
+  {
+   "name": "SingleColumnMarquee",
+   "label": "Single Column Marquee Tool",
+   "key": ""
+  },
+  {
+   "name": "Lasso",
+   "label": "Lasso Tool",
+   "key": "L"
+  },
+  {
+   "name": "PolygonLasso",
+   "label": "Polygonal Lasso Tool",
+   "key": "L"
+  },
+  {
+   "name": "MagneticLasso",
+   "label": "Magnetic Lasso Tool",
+   "key": "L"
+  },
+  {
+   "name": "MagicWand",
+   "label": "Magic Wand Tool",
+   "key": "W"
+  },
+  {
+   "name": "Crop",
+   "label": "Crop Tool",
+   "key": "C"
+  },
+  {
+   "name": "PerspectiveCrop",
+   "label": "Perspective Crop Tool",
+   "key": "C"
+  },
+  {
+   "name": "Eyedropper",
+   "label": "Eyedropper Tool",
+   "key": "I"
+  },
+  {
+   "name": "ColorSampler",
+   "label": "Color Sampler Tool",
+   "key": "I"
+  },
+  {
+   "name": "Ruler",
+   "label": "Ruler Tool",
+   "key": "I"
+  },
+  {
+   "name": "Note",
+   "label": "Note Tool",
+   "key": "I"
+  },
+  {
+   "name": "Count",
+   "label": "Count Tool",
+   "key": "I"
+  },
+  {
+   "name": "Brush",
+   "label": "Brush Tool",
+   "key": "B"
+  },
+  {
+   "name": "Pencil",
+   "label": "Pencil Tool",
+   "key": "B"
+  },
+  {
+   "name": "ColorReplacement",
+   "label": "Color Replacement Tool",
+   "key": "B"
+  },
+  {
+   "name": "MixerBrush",
+   "label": "Mixer Brush Tool",
+   "key": "B"
+  },
+  {
+   "name": "Eraser",
+   "label": "Eraser Tool",
+   "key": "E"
+  },
+  {
+   "name": "BackgroundEraser",
+   "label": "Background Eraser Tool",
+   "key": "E"
+  },
+  {
+   "name": "MagicEraser",
+   "label": "Magic Eraser Tool",
+   "key": "E"
+  },
+  {
+   "name": "Gradient",
+   "label": "Gradient Tool",
+   "key": "G"
+  },
+  {
+   "name": "PaintBucket",
+   "label": "Paint Bucket Tool",
+   "key": "G"
+  },
+  {
+   "name": "Type",
+   "label": "Horizontal Type Tool",
+   "key": "T"
+  },
+  {
+   "name": "VerticalType",
+   "label": "Vertical Type Tool",
+   "key": "T"
+  },
+  {
+   "name": "HorizontalTypeMask",
+   "label": "Horizontal Type Mask Tool",
+   "key": "T"
+  },
+  {
+   "name": "VerticalTypeMask",
+   "label": "Vertical Type Mask Tool",
+   "key": "T"
+  },
+  {
+   "name": "Hand",
+   "label": "Hand Tool",
+   "key": "H"
+  },
+  {
+   "name": "RotateView",
+   "label": "Rotate View Tool",
+   "key": "R"
+  },
+  {
+   "name": "Zoom",
+   "label": "Zoom Tool",
+   "key": "Z"
+  },
+  {
+   "name": "SpotHealing",
+   "label": "Spot Healing Brush Tool",
+   "key": "J"
+  },
+  {
+   "name": "Remove",
+   "label": "Remove Tool",
+   "key": "J"
+  },
+  {
+   "name": "Healing",
+   "label": "Healing Brush Tool",
+   "key": "J"
+  },
+  {
+   "name": "Patch",
+   "label": "Patch Tool",
+   "key": "J"
+  },
+  {
+   "name": "ContentAwareMove",
+   "label": "Content-Aware Move Tool",
+   "key": "J"
+  },
+  {
+   "name": "RedEye",
+   "label": "Red Eye Tool",
+   "key": "J"
+  },
+  {
+   "name": "CloneStamp",
+   "label": "Clone Stamp Tool",
+   "key": "S"
+  },
+  {
+   "name": "PatternStamp",
+   "label": "Pattern Stamp Tool",
+   "key": "S"
+  },
+  {
+   "name": "HistoryBrush",
+   "label": "History Brush Tool",
+   "key": "Y"
+  },
+  {
+   "name": "ArtHistoryBrush",
+   "label": "Art History Brush Tool",
+   "key": "Y"
+  },
+  {
+   "name": "Blur",
+   "label": "Blur Tool",
+   "key": ""
+  },
+  {
+   "name": "Sharpen",
+   "label": "Sharpen Tool",
+   "key": ""
+  },
+  {
+   "name": "Smudge",
+   "label": "Smudge Tool",
+   "key": ""
+  },
+  {
+   "name": "Dodge",
+   "label": "Dodge Tool",
+   "key": "O"
+  },
+  {
+   "name": "Burn",
+   "label": "Burn Tool",
+   "key": "O"
+  },
+  {
+   "name": "Sponge",
+   "label": "Sponge Tool",
+   "key": "O"
+  },
+  {
+   "name": "QuickSelection",
+   "label": "Quick Selection Tool",
+   "key": "W"
+  },
+  {
+   "name": "ObjectSelection",
+   "label": "Object Selection Tool",
+   "key": "W"
+  },
+  {
+   "name": "Pen",
+   "label": "Pen Tool",
+   "key": "P"
+  },
+  {
+   "name": "FreeformPen",
+   "label": "Freeform Pen Tool",
+   "key": "P"
+  },
+  {
+   "name": "CurvaturePen",
+   "label": "Curvature Pen Tool",
+   "key": "P"
+  },
+  {
+   "name": "AddAnchorPoint",
+   "label": "Add Anchor Point Tool",
+   "key": "\u0000"
+  },
+  {
+   "name": "DeleteAnchorPoint",
+   "label": "Delete Anchor Point Tool",
+   "key": "\u0000"
+  },
+  {
+   "name": "ConvertPoint",
+   "label": "Convert Point Tool",
+   "key": "\u0000"
+  },
+  {
+   "name": "PathSelection",
+   "label": "Path Selection Tool",
+   "key": "A"
+  },
+  {
+   "name": "DirectSelection",
+   "label": "Direct Selection Tool",
+   "key": "A"
+  },
+  {
+   "name": "Rectangle",
+   "label": "Rectangle Tool",
+   "key": "U"
+  },
+  {
+   "name": "EllipseShape",
+   "label": "Ellipse Tool",
+   "key": "U"
+  },
+  {
+   "name": "Triangle",
+   "label": "Triangle Tool",
+   "key": "U"
+  },
+  {
+   "name": "Polygon",
+   "label": "Polygon Tool",
+   "key": "U"
+  },
+  {
+   "name": "Star",
+   "label": "Star Tool",
+   "key": "U"
+  },
+  {
+   "name": "Line",
+   "label": "Line Tool",
+   "key": "U"
+  },
+  {
+   "name": "CustomShape",
+   "label": "Custom Shape Tool",
+   "key": "U"
+  },
+  {
+   "name": "Slice",
+   "label": "Slice Tool",
+   "key": "C"
+  },
+  {
+   "name": "SliceSelect",
+   "label": "Slice Select Tool",
+   "key": "C"
+  },
+  {
+   "name": "Frame",
+   "label": "Frame Tool",
+   "key": "K"
+  }
+ ]
+}

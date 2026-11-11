@@ -407,6 +407,22 @@ pub(super) fn front(app: &mut PhotocraftApp, ctx: &egui::Context, id: &str, para
                 app.with_document(doc, |app| app.run("layer.smartObjects.convertToLinked", json!({"layer": layer.0, "path": path})))
             }))
         }
+        // A video is read by FFmpeg from its path; its bytes are never loaded here.
+        "file.video.open" => {
+            let request = crate::file_dialog::FileDialogRequest::Open { multiple: false, initial_dir: None, extensions: None };
+            Some(app.ask_file(request, |app, answer| {
+                let crate::file_dialog::FileDialogAnswer::Paths(files) = answer else {
+                    return Err("Open Video needs a file on this computer".into());
+                };
+                let path = files.into_iter().next().ok_or("Choose a video file")?;
+                let r = app.run("file.video.open", json!({"path": path}));
+                if r.is_ok() {
+                    app.ui.timeline.open = true;
+                }
+                app.sync_views();
+                r
+            }))
+        }
         "layer.videoLayers.newVideoLayerFromFile" | "layer.videoLayers.replaceFootage" => {
             let doc = match app.active_doc_id() {
                 Ok(doc) => doc,

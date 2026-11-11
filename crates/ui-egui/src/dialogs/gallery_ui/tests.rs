@@ -20,6 +20,25 @@ fn app() -> PhotocraftApp {
     app
 }
 
+#[test]
+fn dither_studio_opens_from_the_filter_menu_and_commits_the_stack() {
+    let ctx = egui::Context::default();
+    let mut app = app();
+    crate::menus::invoke(&mut app, &ctx, "filter.ditherStudio", json!({})).unwrap();
+    let dialog = app.distort.gallery.as_ref().unwrap();
+    assert!(dialog.studio);
+    assert_eq!(dialog.effects[0].filter, GalleryFilter::PaletteDither);
+    control(&mut app, &json!({"params":{"algorithm":"atkinson","palette":["#140f2d","#ede0ab"]}})).unwrap();
+    control(&mut app, &json!({"add":true})).unwrap();
+    control(&mut app, &json!({"filter":"signalLines"})).unwrap();
+    commit(&mut app).unwrap();
+    open_dither(&mut app).unwrap();
+    let reopened = app.distort.gallery.as_ref().unwrap();
+    assert!(reopened.studio);
+    assert_eq!(reopened.effects[0].params["algorithm"], "atkinson");
+    assert_eq!(reopened.effects[1].filter, GalleryFilter::SignalLines);
+}
+
 /// ⌘+ / ⌘− step the preview along the canvas's zoom ladder as Liquify's do, from the zoom Fit
 /// in View shows; ⌘0 fits it and ⌘1 is 100 %, through the canvas's own shortcuts; the canvas
 /// behind keeps its zoom.
@@ -168,7 +187,7 @@ fn preview_and_thumbnails_render() {
     let d = app.distort.gallery.as_mut().unwrap();
     update_preview(d, &ctx, ERect::from_min_size(pos2(0.0, 0.0), vec2(400.0, 300.0)), false);
     assert!(d.tex.is_some() && d.shown.is_some());
-    d.open = [true; 6];
+    d.open = [true; GALLERY_CATEGORIES.len()];
     update_thumbs(d, &ctx, 100);
     assert!(d.thumbs.iter().all(Option::is_some));
     // Preview equals the engine's algorithm on the sampled pixels.
@@ -198,7 +217,7 @@ fn native_component_gallery_previews_match_commit_and_capture_the_target() {
                 let before = d.src.clone();
                 let bounds = d.canvas;
                 let layer = d.layer;
-                let preview = preview_pixels(&before, bounds, &params, bounds, 1, &Interrupt::NONE).unwrap();
+                let preview = preview_pixels(&before, bounds, &params, bounds, 1, None, &Interrupt::NONE).unwrap();
                 crate::distort_ui::component_tests::protected(&before, &preview, bounds);
                 let thumbnail = render(&before, &params);
                 crate::distort_ui::component_tests::protected(&before, &thumbnail, bounds);
@@ -291,7 +310,7 @@ fn zoomed_out_preview_matches_the_applied_result_scaled_down() {
         let (_, vis, k) = view(d, area);
         assert_eq!((vis, k), (d.canvas, 4), "{f}: at 25 % the whole layer shows, averaged 4×4");
         assert!(update_preview(d, &ctx, area, false).is_some());
-        let shown = preview_pixels(&d.src, d.canvas, &d.params(), vis, k, &Interrupt::NONE).unwrap();
+        let shown = preview_pixels(&d.src, d.canvas, &d.params(), vis, k, None, &Interrupt::NONE).unwrap();
         let (w, h) = (reduced(vis.width(), k) as i32, reduced(vis.height(), k) as i32);
         let diff = mean_diff(&shown.read_region(Rect::new(0, 0, w, h)), &reference);
         // The old preview (every 4th pixel, filtered at that size) for comparison.
@@ -312,7 +331,7 @@ fn a_region_renders_the_same_pixels_as_the_full_result() {
         control(&mut app, &json!({"filter": f.key()})).unwrap();
         let d = app.distort.gallery.as_ref().unwrap();
         let full = applied(&app, d).read_region(region);
-        let part = preview_pixels(&d.src, d.canvas, &d.params(), region, 1, &Interrupt::NONE).unwrap();
+        let part = preview_pixels(&d.src, d.canvas, &d.params(), region, 1, None, &Interrupt::NONE).unwrap();
         let part = part.read_region(Rect::new(0, 0, region.width() as i32, region.height() as i32));
         let worst = full.iter().zip(&part).map(|(a, b)| (a - b).abs()).fold(0.0, f32::max);
         assert!(worst < 1e-3, "{}: region differs from the full result by {worst}", f.key());
@@ -383,11 +402,22 @@ fn bench_gallery_preview() {
         std::hint::black_box(render(&sample(&s, canvas, 8), &p));
         let old = ms(t);
         let t = std::time::Instant::now();
-        std::hint::black_box(preview_pixels(&s, canvas, &p, canvas, 8, &Interrupt::NONE));
+        std::hint::black_box(preview_pixels(&s, canvas, &p, canvas, 8, None, &Interrupt::NONE));
         let fit = ms(t);
         let t = std::time::Instant::now();
-        std::hint::black_box(preview_pixels(&s, canvas, &p, Rect::new(2400, 1600, 3500, 2400), 1, &Interrupt::NONE));
+        std::hint::black_box(preview_pixels(&s, canvas, &p, Rect::new(2400, 1600, 3500, 2400), 1, None, &Interrupt::NONE));
         let screen = ms(t);
         println!("{f:>14}: old fit {old:>5.0} ms, new fit {fit:>6.0} ms, new 100 % (1100x800) {screen:>5.0} ms");
     }
+}
+
+#[test]
+fn every_dither_effect_is_in_exactly_one_menu_group() {
+    use photocraft_algo::GalleryFilter as F;
+    let grouped: Vec<F> = dither_ui::EFFECT_GROUPS.iter().flat_map(|(_, effects)| effects.iter().copied()).collect();
+    for effect in F::DITHER_EFFECTS {
+        assert_eq!(grouped.iter().filter(|g| *g == effect).count(), 1, "{}", effect.name());
+    }
+    assert_eq!(grouped.len(), F::DITHER_EFFECTS.len());
+    assert_eq!(dither_ui::EFFECT_GROUPS[0].1[0], F::Glow, "glow comes first");
 }

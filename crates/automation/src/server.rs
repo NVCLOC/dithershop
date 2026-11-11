@@ -47,6 +47,40 @@ pub struct DocIndex {
     pub index: Option<usize>,
 }
 
+#[derive(Debug, Default, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct FilesListParams {
+    /// A folder beneath the read roots (absolute, or relative with forward slashes). Omit it to
+    /// list the allowed folders themselves.
+    #[serde(default)]
+    pub path: Option<String>,
+    /// Include every subfolder's contents too (eight levels deep at most).
+    #[serde(default)]
+    pub recursive: bool,
+    /// Keep only image and document files (and folders).
+    #[serde(default)]
+    pub images_only: bool,
+    /// Most entries to return (default 2000, at most 20000).
+    #[serde(default)]
+    pub limit: Option<usize>,
+}
+
+/// Image and document extensions `files_list` keeps with `images_only`.
+const IMAGE_EXTENSIONS: &[&str] = &[
+    "png", "jpg", "jpeg", "webp", "gif", "tif", "tiff", "bmp", "tga", "psd", "psb", "pcraft", "exr", "hdr", "heic", "heif", "avif", "svg", "dng", "cr2", "cr3",
+    "nef", "arw", "orf", "rw2", "raf",
+];
+
+fn keep_images(mut v: Value, images_only: bool) -> Value {
+    if images_only && let Some(entries) = v.get_mut("entries").and_then(Value::as_array_mut) {
+        entries.retain(|e| {
+            e["dir"] == true
+                || e["path"].as_str().and_then(|p| p.rsplit_once('.')).is_some_and(|(_, ext)| IMAGE_EXTENSIONS.iter().any(|x| ext.eq_ignore_ascii_case(x)))
+        });
+    }
+    v
+}
+
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct OpenParams {
@@ -735,6 +769,21 @@ impl PhotocraftMcp {
         to_result(b.call_read("ui.inspect", json!({})).await)
     }
 
+    #[tool(
+        description = "List files and folders you may open: with no `path`, the allowed folders themselves (role `read`) and the one folder every save and export goes into (role `write`); with a folder `path`, its contents (`recursive` for every subfolder, `images_only` to keep image files). Returns {entries:[{path, dir, size}]}; the paths work with doc_open and doc_place."
+    )]
+    async fn files_list(&self, Parameters(p): Parameters<FilesListParams>) -> Result<CallToolResult, McpError> {
+        let (path, recursive, limit, images_only) = (p.path.unwrap_or_default(), p.recursive, p.limit.unwrap_or(2000), p.images_only);
+        let list_path = path.clone();
+        if let Some(r) = self.headless_op(move |h| h.list_files(&list_path, recursive, limit)).await {
+            return to_result(r.map(|v| keep_images(v, images_only)));
+        }
+        let Some(b) = self.bridge_client() else {
+            return Ok(no_backend());
+        };
+        to_result(b.call_read("files.list", json!({"path": path, "recursive": recursive, "limit": limit})).await.map(|v| keep_images(v, images_only)))
+    }
+
     #[tool(description = "Open an image or document file and make it active. Returns index, size and import warnings.")]
     async fn doc_open(&self, Parameters(p): Parameters<OpenParams>) -> Result<CallToolResult, McpError> {
         let path = PathBuf::from(&p.path);
@@ -766,7 +815,11 @@ impl PhotocraftMcp {
         if let Some(r) = self.headless_op(move |h| h.place(index, &path, &opts)).await {
             return to_result(r);
         }
-        self.run_command("file.placeEmbedded".into(), bridge_params, true).await
+        // The app reads the file through its read-root capability (`app.place`), as `app.open` does.
+        let Some(b) = self.bridge_client() else {
+            return Ok(no_backend());
+        };
+        to_result(b.call("app.place", bridge_params).await)
     }
 
     #[tool(

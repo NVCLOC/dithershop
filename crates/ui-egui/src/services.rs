@@ -281,6 +281,8 @@ pub struct AutomationReadResult {
 }
 /// Read bytes through the desktop control session's authorized read roots.
 pub type AutomationReadFn = Box<dyn FnMut(&str) -> Result<AutomationReadResult, String>>;
+/// Lists a folder beneath the automation read roots: (path, recursive, limit) → JSON entries.
+pub type AutomationListFn = Box<dyn FnMut(&str, bool, usize) -> Result<serde_json::Value, String>>;
 
 /// Write bytes through the desktop control session's authorized write root.
 pub type AutomationWriteFn = Box<dyn FnMut(&str, &[u8]) -> Result<(), String>>;
@@ -477,6 +479,8 @@ pub struct Services {
     /// File access used only by control/MCP requests. Interactive dialogs keep
     /// using `file_dialog` and `write` with the user's authority.
     pub automation_read: Option<AutomationReadFn>,
+    /// Lists folders beneath the read roots for agents (`files.list`).
+    pub automation_list: Option<AutomationListFn>,
     pub automation_write: Option<AutomationWriteFn>,
     pub automation_open_pcraft: Option<AutomationOpenPcraftFn>,
     pub automation_command: Option<AutomationCommandFn>,

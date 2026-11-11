@@ -1547,6 +1547,8 @@ fn forward_pointer_event(app: &mut PhotocraftApp, g: &PointerGesture, s: Pointer
 fn app_methods(app: &mut PhotocraftApp, ctx: &egui::Context, req: &ControlRequest) -> Option<Outcome> {
     let p = &req.params;
     Some(match req.method.as_str() {
+        "files.list" => files_list(app, p),
+        "app.place" => app_place(app, p),
         "app.open" => match str_param(p, "path") {
             Some(path) => match p.get("approveHighMemory") {
                 None | Some(Value::Null) => app_open(app, path, false),
@@ -1577,6 +1579,35 @@ fn app_methods(app: &mut PhotocraftApp, ctx: &egui::Context, req: &ControlReques
 
 /// The `app.open` control method: opens a path through the configured automation read
 /// capability, with optional high-memory approval.
+/// `files.list {path?, recursive?, limit?}`: the folders and files agents may open.
+fn files_list(app: &mut PhotocraftApp, p: &Value) -> Outcome {
+    let path = str_param(p, "path").unwrap_or("").to_string();
+    let recursive = p.get("recursive").and_then(Value::as_bool).unwrap_or(false);
+    let limit = p.get("limit").and_then(Value::as_u64).map_or(2000, |n| n.min(20_000) as usize);
+    let listed = match app.services.automation_list.as_mut() {
+        Some(list) => list(&path, recursive, limit),
+        None => Err("automation read authority is not configured".into()),
+    };
+    wrap(listed)
+}
+
+/// `app.place {path, scale?, fit?, center?, approveHighMemory?}`: Place Embedded for a file read
+/// through the read-root capability (the raw-path `file.placeEmbedded` stays refused).
+fn app_place(app: &mut PhotocraftApp, p: &Value) -> Outcome {
+    let Some(path) = str_param(p, "path").map(str::to_owned) else { return wrap(Err("need `path`".into())) };
+    let read = match app.services.automation_read.as_mut() {
+        Some(read) => read(&path),
+        None => Err("automation read authority is not configured".into()),
+    };
+    wrap(read.and_then(|crate::AutomationReadResult { name, bytes, .. }| {
+        let mut opts = p.as_object().cloned().unwrap_or_default();
+        opts.remove("path");
+        let placed = photocraft_engine::file_cmds::place_bytes(&mut app.session, &name, bytes, None, &Value::Object(opts)).map_err(|e| e.to_string())?;
+        app.sync_views();
+        Ok(json!({"path": path, "name": name, "placed": placed}))
+    }))
+}
+
 fn app_open(app: &mut PhotocraftApp, path: &str, approved: bool) -> Outcome {
     if let Some(outcome) = open_pcraft_directory(app, path) {
         return outcome;
