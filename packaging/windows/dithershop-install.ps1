@@ -68,11 +68,13 @@ if ($Uninstall) {
 }
 
 $RepoRoot = Resolve-Path (Join-Path $PSScriptRoot '..\..')
-if (-not $Source) { $Source = Join-Path $RepoRoot 'dist\Dithershop-Production.exe' }
+# A release zip holds the app, the CLI and the manual beside this script; a checkout keeps them in dist/.
+$Packaged = Test-Path -LiteralPath (Join-Path $PSScriptRoot 'Dithershop.exe')
+if (-not $Source) { $Source = if ($Packaged) { Join-Path $PSScriptRoot 'Dithershop.exe' } else { Join-Path $RepoRoot 'dist\Dithershop-Production.exe' } }
 $Source = (Resolve-Path -LiteralPath $Source).Path
 if (-not (Test-Path -LiteralPath $Source -PathType Leaf)) { throw "-Source must be the Dithershop executable, not a folder: $Source" }
 $Icon = Join-Path $RepoRoot 'assets\app-icon\dithershop\dithershop.ico'
-if (-not $Cli) { $Cli = Join-Path $RepoRoot 'dist\dithershop-cli.exe' }
+if (-not $Cli) { $Cli = if ($Packaged) { Join-Path $PSScriptRoot 'dithershop-cli.exe' } else { Join-Path $RepoRoot 'dist\dithershop-cli.exe' } }
 $DataDir = Join-Path $env:APPDATA $AppName
 $TokenFile = Join-Path $DataDir 'agent-control.token'
 $CliExe = Join-Path $InstallDir 'dithershop-cli.exe'
@@ -103,7 +105,7 @@ foreach ($file in @($Notices) + @($Icon)) {
     catch { Write-Warning "Kept the existing $(Split-Path -Leaf $file): $($_.Exception.Message)" }
 }
 # The HTML manual (Help › Dithershop Manual), built by docs/manual/tools/build.py into dist/manual.
-$Manual = Join-Path $RepoRoot 'dist\manual'
+$Manual = if (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'manual\index.html')) { Join-Path $PSScriptRoot 'manual' } else { Join-Path $RepoRoot 'dist\manual' }
 if (Test-Path -LiteralPath (Join-Path $Manual 'index.html')) {
     Remove-Item -LiteralPath (Join-Path $InstallDir 'manual') -Recurse -Force -ErrorAction SilentlyContinue
     Copy-Item -LiteralPath $Manual -Destination (Join-Path $InstallDir 'manual') -Recurse -Force

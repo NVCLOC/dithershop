@@ -23,7 +23,7 @@
   <img src="docs/images/posters/afterglow.jpg" width="32%" alt="Afterglow poster: fireworks over a bay in a stippled pink and gold dither with glow and RGB split">
   <br>
   <img src="docs/images/posters/small-world.jpg" width="32%" alt="Small World poster: a cat in a green character screen with a globe and bubbles">
-  <img src="docs/images/posters/migration.jpg" width="32%" alt="Migration poster: ducks and a flock of geese in a two-ink cluster-dot print">
+  <img src="docs/images/posters/migration.jpg" width="32%" alt="Migration poster: ducks and a flock of geese in a two-ink Atkinson print">
   <img src="docs/images/posters/sky-fair.jpg" width="32%" alt="Sky Fair poster: hot air balloons over a city skyline in a Bayer dither">
 </p>
 

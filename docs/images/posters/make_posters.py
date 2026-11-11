@@ -28,7 +28,7 @@ os.makedirs(TEXT, exist_ok=True)
 os.makedirs(QA, exist_ok=True)
 
 
-def title_png(name, lines, color, size=118, tracking=6, glow=None, sub=None, sub_size=30):
+def title_png(name, lines, color, size=118, tracking=6, glow=None, sub=None, sub_size=21):
     """Big tracked Orbitron title (+ small subtitle) on transparency."""
     img = Image.new("RGBA", (W, 520), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -54,11 +54,11 @@ def title_png(name, lines, color, size=118, tracking=6, glow=None, sub=None, sub
         except Exception:
             pass
         widths = [d.textlength(ch, font=f) for ch in sub]
-        total = sum(widths) + 8 * (len(sub) - 1)
+        total = sum(widths) + 4 * (len(sub) - 1)
         x = (W - total) / 2
         for ch, wch in zip(sub, widths):
             d.text((x, y + 14), ch, font=f, fill=color)
-            x += wch + 8
+            x += wch + 4
     bbox = img.getbbox()
     img = img.crop((0, 0, W, bbox[3] + 30))
     if glow:
@@ -180,15 +180,13 @@ PAPER = ["#1a1712", "#f1e9d8"]
 def night_signal(a):
     a.new()
     a.cover(EDITED + "\\IMG_8459-1.png")
-    a.run("image.adjustments.levels", {"inBlack": 0, "gamma": 2.2, "inWhite": 150})
+    a.run("image.adjustments.levels", {"inBlack": 0, "gamma": 1.5, "inWhite": 210})
     a.studio([
         ("paletteDither", {"algorithm": "waveVertical", "cellSize": 3, "contrast": 150, "brightness": 6, "colorDepth": 5, "palette": BLUES,
-                           "bendAmount": 40, "bendRepeat": 2, "bend": [[0, 0], [0.25, 0.8], [0.5, 0], [0.75, -0.8], [1, 0]]}),
-        ("glow", {"threshold": 40, "radius": 30, "strength": 220, "tint": 60, "hue": 220}),
+                           "bendAmount": 16, "bendRepeat": 2, "bend": [[0, 0], [0.25, 0.8], [0.5, 0], [0.75, -0.8], [1, 0]]}),
+        ("glow", {"threshold": 55, "radius": 30, "strength": 150, "tint": 60, "hue": 220}),
         ("lightOrbs", {"density": 40, "spacing": 70, "size": 6, "glow": 140, "tint": 80, "hue": 215, "seed": 8459}),
     ])
-    f = res("flares", 20)
-    a.place(f, scale=fit_scale(f, 1100), center=[W / 2, 250], blend="Screen", opacity=0.8, name="Flare")
     f = res("flares", 15)
     a.place(f, scale=fit_scale(f, 900), center=[760, 980], blend="Screen", opacity=0.7, name="Lens")
     t, (tw, th) = title_png("night_signal", ["NIGHT", "SIGNAL"], (225, 236, 255, 255), glow=(60, 120, 255), sub="WAVE VERTICAL  /  GLOW  /  LIGHT ORBS")
@@ -215,9 +213,10 @@ def after_hours(a):
 
 def small_world(a):
     a.new("#050b10")
-    a.cover(EDITED + "\\IMG_0825.png", cy=H / 2 + 120, zoom=1.05)
+    a.cover(EDITED + "\\IMG_0825.png", cy=H / 2 + 40, zoom=1.05)
+    a.run("image.adjustments.levels", {"inBlack": 0, "gamma": 1.4, "inWhite": 200})
     a.studio([
-        ("characterScreen", {"cellSize": 10, "useSourceColor": True, "depth": 64, "background": "#04080c"}),
+        ("characterScreen", {"cellSize": 8, "useSourceColor": False, "depth": 64, "foreground": "#7dffc0", "background": "#04080c"}),
         ("glow", {"threshold": 45, "radius": 14, "strength": 160, "tint": 30, "hue": 150}),
     ])
     g = res("globes", 14)
@@ -235,24 +234,24 @@ def small_world(a):
 
 def migration(a):
     a.new("#f1e9d8")
-    a.cover(EDITED + "\\_DSC3483.png", cx=W / 2 - 120, cy=H / 2 + 160, zoom=1.0)
+    a.cover(EDITED + "\\_DSC3483.png", cx=W / 2 - 330, cy=H / 2 + 60, zoom=1.1)
     a.studio([
-        ("paletteDither", {"algorithm": "clusterDot", "cellSize": 3, "contrast": 125, "brightness": 8, "colorDepth": 2, "palette": PAPER}),
+        ("paletteDither", {"algorithm": "atkinson", "cellSize": 2, "contrast": 135, "brightness": -12, "colorDepth": 2, "palette": PAPER}),
     ])
     g = res("animals", 13)
-    a.place(g, scale=fit_scale(g, 760), center=[620, 300], name="Geese")
+    a.place(g, scale=fit_scale(g, 600), center=[660, 470], name="Geese")
     a.studio([("paletteDither", {"algorithm": "floydSteinberg", "cellSize": 2, "colorDepth": 2, "contrast": 140, "palette": PAPER})])
     d = res("animals", 11)
-    a.place(d, scale=fit_scale(d, 420), center=[230, 520], name="Doves")
+    a.place(d, scale=fit_scale(d, 380), center=[220, 560], name="Doves")
     a.studio([("paletteDither", {"algorithm": "floydSteinberg", "cellSize": 2, "colorDepth": 2, "contrast": 160, "palette": PAPER})])
-    t, (tw, th) = title_png("migration", ["MIGRATION"], (26, 23, 18, 255), size=112, sub="CLUSTER DOT  /  TWO-INK PAPER PRINT")
+    t, (tw, th) = title_png("migration", ["MIGRATION"], (241, 233, 216, 255), size=112, sub="ATKINSON  /  FLOYD-STEINBERG  /  TWO-INK PRINT")
     a.place(t, center=[W / 2, th / 2 + 36], name="Title")
     a.save("migration")
 
 
 def sky_fair(a):
     a.new()
-    a.cover(EDITED + "\\IMG_8367.png", cy=H / 2 + 260, zoom=1.0)
+    a.cover(EDITED + "\\IMG_8367.png", cy=H / 2 + 120, zoom=1.2)
     a.run("image.adjustments.levels", {"inBlack": 10, "gamma": 1.5, "inWhite": 200})
     a.studio([
         ("paletteDither", {"algorithm": "bayer4", "cellSize": 2, "contrast": 120, "colorDepth": 6,
