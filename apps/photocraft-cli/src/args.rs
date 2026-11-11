@@ -284,6 +284,10 @@ pub(crate) struct McpArgs {
     /// `--bridge` came from PHOTOCRAFT_CONTROL_PORT, set by [`parse`].
     #[arg(skip)]
     pub(crate) bridge_from_env: bool,
+    /// A text or Markdown file of rules for agents (folders, assets, what is off-limits): sent to
+    /// every MCP client with the server instructions and returned by the workspace_guide tool
+    #[arg(long, value_name = "FILE")]
+    pub(crate) guide_file: Option<std::path::PathBuf>,
     #[command(flatten)]
     pub(crate) gpu: GpuArgs,
     #[command(flatten)]

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Dithershop MSI (WiX Toolset 5). A per-user install, like dithershop-install.ps1: no
+  administrator rights, installs to %LOCALAPPDATA%\Programs\Dithershop, adds a Start menu entry
+  and an entry under Settings > Apps, and upgrades in place. Build with build-msi.ps1.
+
+  The UpgradeCode never changes: it is how a newer MSI finds and replaces an older install.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Dithershop" Manufacturer="Dithershop" Version="$(var.Version)" UpgradeCode="586AE326-3291-4660-B9E5-461806460BAC" Scope="perUser" Compressed="yes" Language="1033">
+    <SummaryInformation Description="Dithershop image editor" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Dithershop is already installed." AllowSameVersionUpgrades="yes" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="DithershopIcon" SourceFile="$(var.Icon)" />
+    <Property Id="ARPPRODUCTICON" Value="DithershopIcon" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/storytold/photocraft" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <!-- Windows Installer does not remember a folder chosen at install (INSTALLFOLDER=...): read it
+         back from the value the App component writes, so uninstall and upgrade act on the folder
+         that was installed, never on the default one. -->
+    <Property Id="INSTALLFOLDER">
+      <RegistrySearch Id="RememberedInstallFolder" Root="HKCU" Key="Software\Dithershop" Name="InstallFolder" Type="raw" />
+    </Property>
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="Dithershop">
+          <Directory Id="ManualFolder" Name="manual" />
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="Main" Title="Dithershop" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentGroupRef Id="ManualFiles" />
+      <ComponentRef Id="StartMenu" />
+    </Feature>
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Component Id="App" Guid="30B5D4A2-F4BB-46FE-B1E8-A7CEC79B9F6F">
+        <File Id="DithershopExe" Source="$(var.Dist)\Dithershop.exe" />
+        <File Id="DithershopCli" Source="$(var.Dist)\dithershop-cli.exe" />
+        <File Id="InstallScript" Source="$(var.Repo)\packaging\windows\dithershop-install.ps1" />
+        <File Id="LicenseMit" Source="$(var.Repo)\LICENSE-MIT" />
+        <File Id="LicenseApache" Source="$(var.Repo)\LICENSE-APACHE" />
+        <File Id="Notice" Source="$(var.Repo)\NOTICE" />
+        <File Id="Attribution" Source="$(var.Repo)\ATTRIBUTION.md" />
+        <!-- A per-user component keeps its key in the user's registry hive. -->
+        <RegistryValue Root="HKCU" Key="Software\Dithershop" Name="InstallFolder" Type="string" Value="[INSTALLFOLDER]" KeyPath="yes" />
+        <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+        <RemoveFolder Id="RemoveProgramsFolder" Directory="ProgramsFolder" On="uninstall" />
+      </Component>
+    </ComponentGroup>
+
+    <ComponentGroup Id="ManualFiles" Directory="ManualFolder">
+      <Files Include="$(var.Dist)\manual\**" />
+    </ComponentGroup>
+
+    <Component Id="StartMenu" Directory="ProgramMenuFolder" Guid="7F3C9C1E-2B4D-4F0E-9E51-6A2B1D9C4E77">
+      <Shortcut Id="DithershopShortcut" Name="Dithershop" Description="Dithershop image editor" Target="[INSTALLFOLDER]Dithershop.exe" WorkingDirectory="INSTALLFOLDER" Icon="DithershopIcon" />
+      <RegistryValue Root="HKCU" Key="Software\Dithershop" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+  </Fragment>
+</Wix>

@@ -1,0 +1,74 @@
+# Dithershop on Linux: runs packaging/linux/dithershop-install.sh in clean Debian and Arch
+# containers (build from source, install, MCP setup) and keeps the Debian build as a prebuilt
+# download for releases. Started by hand only: Actions → Dithershop Linux → Run workflow.
+name: Dithershop Linux
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: install (${{ matrix.distro }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: debian
+            image: debian:stable
+          - distro: arch
+            image: archlinux:latest
+    container:
+      image: ${{ matrix.image }}
+    steps:
+      - name: Base tools
+        run: |
+          if command -v apt-get >/dev/null; then apt-get update && apt-get install -y git ca-certificates procps; fi
+          if command -v pacman >/dev/null; then pacman -Syu --noconfirm git ca-certificates procps-ng; fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install with MCP setup
+        run: |
+          mkdir -p "$HOME/Pictures" "$HOME/.codex"
+          printf '# Test guide\nNo AI image generation.\n' > "$HOME/guide.md"
+          ./packaging/linux/dithershop-install.sh --yes --mcp --read-root "$HOME/Pictures" --write-root "$HOME/Pictures/Dithershop/Active" --guide "$HOME/guide.md"
+      - name: Check the install
+        run: |
+          set -eux
+          test -x "$HOME/.local/opt/dithershop/dithershop"
+          "$HOME/.local/bin/dithershop-cli" --version
+          "$HOME/.local/bin/dithershop" --version
+          test -f "$HOME/.local/opt/dithershop/manual/index.html"
+          grep -q 'Exec=' "$HOME/.local/share/applications/local.dithershop.desktop"
+          grep -q '"writeRoot"' "$HOME/.config/dithershop/agent-control.json"
+          grep -q -- '--guide-file' "$HOME/.config/dithershop/mcp.json"
+          grep -q 'mcp_servers.dithershop' "$HOME/.codex/config.toml"
+          # The MCP server starts and lists its tools (bridge mode needs the app, so headless here).
+          printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' \
+            '{"jsonrpc":"2.0","method":"notifications/initialized"}' '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+            | timeout 30 "$HOME/.local/bin/dithershop-cli" mcp --guide-file "$HOME/guide.md" | grep -q workspace_guide
+      - name: Uninstall
+        run: |
+          ./packaging/linux/dithershop-install.sh --uninstall
+          test ! -e "$HOME/.local/opt/dithershop"
+      - name: Package the prebuilt build
+        if: matrix.distro == 'debian'
+        run: |
+          set -eux
+          out=Dithershop-linux-x64
+          mkdir -p "$out"
+          strip -o "$out/dithershop" target/release/photocraft
+          strip -o "$out/dithershop-cli" target/release/photocraft-cli
+          cp -r dist/manual "$out/manual"
+          cp assets/app-icon/dithershop/dithershop-256.png "$out/dithershop.png"
+          cp packaging/linux/dithershop-install.sh LICENSE-MIT LICENSE-APACHE NOTICE ATTRIBUTION.md README.md "$out/"
+          tar czf Dithershop-linux-x64.tar.gz "$out"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: matrix.distro == 'debian'
+        with:
+          name: Dithershop-linux-x64
+          path: Dithershop-linux-x64.tar.gz
+          retention-days: 30

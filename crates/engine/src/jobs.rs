@@ -91,6 +91,7 @@ pub struct JobId(pub u64);
 #[derive(Clone, Default)]
 pub struct JobCtx {
     shared: Arc<Shared>,
+    progress_range: Option<(f32, f32)>,
 }
 
 #[derive(Default)]
@@ -155,14 +156,21 @@ impl JobCtx {
     /// Progress never goes backwards: a lower value than already reported is ignored.
     pub fn progress(&self, fraction: f32, message: &str) {
         if fraction.is_finite() {
-            self.shared.progress.fetch_max(fraction.clamp(0.0, 1.0).to_bits(), Ordering::Relaxed);
+            let fraction = fraction.clamp(0.0, 1.0);
+            let mapped = self.progress_range.map_or(fraction, |(lo, hi)| lo + (hi - lo) * fraction);
+            self.shared.progress.fetch_max(mapped.to_bits(), Ordering::Relaxed);
         }
-        if !message.is_empty() {
+        if self.progress_range.is_none() && !message.is_empty() {
             let mut m = self.shared.message.lock().unwrap_or_else(PoisonError::into_inner);
             if *m != message {
                 message.clone_into(&mut m);
             }
         }
+    }
+
+    /// Share cancellation while confining a nested command's progress to one portion of a job.
+    pub(crate) fn subprogress(&self, lo: f32, hi: f32) -> Self {
+        Self { shared: self.shared.clone(), progress_range: Some((lo, hi)) }
     }
 
     /// Has the job been cancelled? Long loops check this and stop early.
@@ -1574,7 +1582,7 @@ impl Session {
         let Some(i) = self.jobs.running.iter().position(|r| r.id == id) else { return Err(CancelRefused::NotRunning) };
         // Earlier batch outputs are already on disk. Let the worker stop after its current
         // input and return the completed and skipped lists.
-        if self.jobs.running[i].command == "file.automate.batch" {
+        if is_output_batch(&self.jobs.running[i].command) {
             return if self.jobs.running[i].ctx.cancel_if_running() { Ok(()) } else { Err(CancelRefused::Finishing) };
         }
         // A print worker can already have handed the job to the OS. Discarding its result
@@ -1983,12 +1991,12 @@ impl Session {
         let (outcome, error) = match r {
             Err(EngineError::Cancelled) => (JobOutcome::Cancelled, None),
             Err(e) => (JobOutcome::Failed(e.to_string()), Some(e)),
-            Ok(_) if job.ctx.cancelled() && job.command != "file.automate.batch" => (JobOutcome::Cancelled, None),
+            Ok(_) if job.ctx.cancelled() && !is_output_batch(&job.command) => (JobOutcome::Cancelled, None),
             Ok(payload) => match self.apply_job(&job, apply, payload) {
                 Ok(mut v) => {
                     // A batch may take its final cancellation snapshot before the worker
                     // finishes. A cancellation accepted during that interval still counts.
-                    if job.command == "file.automate.batch"
+                    if is_output_batch(&job.command)
                         && job.ctx.cancelled()
                         && let Some(result) = v.as_object_mut()
                     {
@@ -2114,7 +2122,7 @@ impl Session {
         // and discarded results whose document was closed or changed.
         self.live_commit = None;
         let (state, result, error) = match &outcome {
-            JobOutcome::Done(v) if job.command == "file.automate.batch" && v.get("cancelled").and_then(Value::as_bool) == Some(true) => {
+            JobOutcome::Done(v) if is_output_batch(&job.command) && v.get("cancelled").and_then(Value::as_bool) == Some(true) => {
                 ("cancelled", Some(v.clone()), None)
             }
             JobOutcome::Done(v) => ("done", Some(v.clone()), None),
@@ -2136,6 +2144,10 @@ impl Session {
         }
         self.jobs.events.push(JobEvent { id: job.id, command: job.command.clone(), label: job.label.clone(), document: job.doc, outcome, error: error_kind });
     }
+}
+
+fn is_output_batch(command: &str) -> bool {
+    matches!(command, "file.automate.batch" | "file.dither.batch")
 }
 
 /// Engine commands for the job table (the control channel and MCP use them too).

@@ -1,4 +1,4 @@
-//! Filter › Filter Gallery… (`filter.filterGallery`) and one command per gallery filter
+//! Filter â€º Filter Galleryâ€¦ (`filter.filterGallery`) and one command per gallery filter
 //! (`filter.gallery.<key>`, not in menus).
 //!
 //! `filter.filterGallery {effects:[{filter, params, visible}]}` applies a stack of effect layers
@@ -12,8 +12,17 @@ use serde_json::{Map, Value, json};
 
 use crate::commands::CommandSpec;
 use crate::{EngineError, Result, Session};
+mod dither_animation;
+mod dither_export;
+pub mod dither_motion;
+pub mod dither_presets;
+mod dither_stencil;
+mod dither_workflow;
+pub use dither_export::{PLATES, PlateSettings, cmyk_proof, svg_paths};
+pub use dither_stencil::{character_grid, svg_mask};
+pub use dither_workflow::sample_palette;
 
-/// Straight RGBA colour from `[r, g, b(, a)]` (0–1) or `#rrggbb`.
+/// Straight RGBA colour from `[r, g, b(, a)]` (0â€“1) or `#rrggbb`.
 fn colour(v: Option<&Value>) -> Option<[f32; 4]> {
     match v? {
         Value::Array(a) if a.len() >= 3 => {
@@ -55,7 +64,49 @@ pub fn effect_from_json(filter: GalleryFilter, p: &Value, fallback: &Value) -> G
     if let Some(c) = pick("glowColor") {
         e.color = c;
     }
+    if matches!(
+        filter,
+        GalleryFilter::PaletteDither
+            | GalleryFilter::CharacterScreen
+            | GalleryFilter::LensFlare
+            | GalleryFilter::Sky
+            | GalleryFilter::Aurora
+            | GalleryFilter::Particles
+    ) && let Some(palette) = p.get("palette").and_then(Value::as_array)
+        && (2..=16).contains(&palette.len())
+    {
+        e.palette = palette.iter().filter_map(rgb8).collect();
+    }
+    if filter == GalleryFilter::PaletteDither
+        && let Some(points) = p.get("bend").and_then(Value::as_array)
+    {
+        e.bend = bend_points(points);
+    }
+    dither_stencil::prepare(&mut e, p);
     e
+}
+
+/// A drawn bend curve: finite `[x, y]` pairs, x in 0..1 and y in -1..1, sorted by x, at most 256.
+pub fn bend_points(points: &[Value]) -> Vec<[f32; 2]> {
+    let mut out: Vec<[f32; 2]> = points
+        .iter()
+        .take(256)
+        .filter_map(|p| {
+            let (x, y) = (p.get(0)?.as_f64()? as f32, p.get(1)?.as_f64()? as f32);
+            (x.is_finite() && y.is_finite()).then(|| [x.clamp(0.0, 1.0), y.clamp(-1.0, 1.0)])
+        })
+        .collect();
+    out.sort_by(|a, b| a[0].total_cmp(&b[0]));
+    out
+}
+
+fn rgb8(value: &Value) -> Option<[u8; 3]> {
+    let hex = value.as_str()?.strip_prefix('#')?;
+    if hex.len() != 6 || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    let rgb = u32::from_str_radix(hex, 16).ok()?;
+    Some([(rgb >> 16) as u8, (rgb >> 8) as u8, rgb as u8])
 }
 
 /// The effect stack of a `filter.filterGallery` params object. Entries are
@@ -74,7 +125,9 @@ pub fn effects_from_json(p: &Value) -> std::result::Result<Vec<GalleryEffect>, S
         let key = item.get("filter").and_then(Value::as_str).ok_or_else(|| format!("effect {k}: missing `filter`"))?;
         let f = GalleryFilter::from_key(key).ok_or_else(|| format!("effect {k}: unknown gallery filter `{key}`"))?;
         let params = item.get("params").filter(|v| v.is_object()).unwrap_or(item);
-        out.push(effect_from_json(f, params, p));
+        // Keyframes and the temporal pattern resolve to plain values for the stack's frame.
+        let params = dither_motion::evaluate_effect(p, f, params);
+        out.push(effect_from_json(f, &params, p));
     }
     Ok(out)
 }
@@ -108,6 +161,22 @@ pub(crate) fn validate_params(id: &str, p: &Value) -> Result<()> {
 }
 
 fn check_choices(f: GalleryFilter, p: &Value) -> std::result::Result<(), String> {
+    dither_stencil::validate(f, p)?;
+    if matches!(
+        f,
+        GalleryFilter::PaletteDither
+            | GalleryFilter::CharacterScreen
+            | GalleryFilter::LensFlare
+            | GalleryFilter::Sky
+            | GalleryFilter::Aurora
+            | GalleryFilter::Particles
+    ) && let Some(palette) = p.get("palette")
+    {
+        let valid = palette.as_array().is_some_and(|entries| (2..=16).contains(&entries.len()) && entries.iter().all(|v| rgb8(v).is_some()));
+        if !valid {
+            return Err("palette must contain 2 to 16 #RRGGBB colors".into());
+        }
+    }
     for prm in f.params() {
         let (Some(v), GalleryParamKind::Choice(names)) = (p.get(prm.key), &prm.kind) else { continue };
         let ok = match v {
@@ -134,7 +203,9 @@ pub fn catalogue() -> Value {
         .iter()
         .map(|f| json!({"key": f.key(), "name": f.name(), "category": f.category(), "command": f.command_id(), "params": f.params_doc()}))
         .collect();
-    json!({"categories": photocraft_algo::GALLERY_CATEGORIES, "filters": filters})
+    let screens: Vec<_> = photocraft_algo::DITHER_SCREENS.iter().map(|s| json!({"key":s.id,"name":s.name,"family":s.family})).collect();
+    let effects: Vec<_> = GalleryFilter::DITHER_EFFECTS.iter().map(|f| f.key()).collect();
+    json!({"categories": photocraft_algo::GALLERY_CATEGORIES, "filters": filters, "ditherScreens": screens, "ditherEffects": effects})
 }
 
 fn run_gallery(s: &mut Session, p: &Value) -> Result<Value> {
@@ -151,6 +222,12 @@ fn run_gallery(s: &mut Session, p: &Value) -> Result<Value> {
     let mut q: Map<String, Value> = p.as_object().cloned().unwrap_or_default();
     q.remove("list");
     crate::filters::run_filter(s, "filter.filterGallery", &Value::Object(q))
+}
+
+fn run_studio(s: &mut Session, p: &Value) -> Result<Value> {
+    let mut params = p.as_object().cloned().unwrap_or_default();
+    params.insert("ditherStudio".into(), json!(true));
+    run_gallery(s, &Value::Object(params))
 }
 
 macro_rules! gallery_specs {
@@ -174,7 +251,7 @@ macro_rules! gallery_specs {
 pub fn specs() -> Vec<CommandSpec> {
     let mut v = vec![CommandSpec {
         id: "filter.filterGallery",
-        label: "Filter Gallery…",
+        label: "Filter Galleryâ€¦",
         menu: &["Filter"],
         shortcut: None,
         params: r##"{"effects":json,"foreground":json,"background":json,"list":bool}"##,
@@ -182,7 +259,35 @@ pub fn specs() -> Vec<CommandSpec> {
         run: run_gallery,
         journal: true,
     }];
+    v.extend(dither_workflow::specs());
+    v.extend(dither_export::specs());
+    v.extend(dither_animation::specs());
+    v.extend(dither_presets::specs());
+    v.push(CommandSpec {
+        id: "filter.ditherStudio",
+        label: "Dither Studioâ€¦",
+        menu: &["Filter"],
+        shortcut: None,
+        params: r#"{"effects":json}"#,
+        enabled: crate::filters::has_filterable_layer,
+        run: run_studio,
+        journal: true,
+    });
     v.extend(gallery_specs![
+        PaletteDither,
+        SignalLines,
+        ChannelSplit,
+        BlockCompression,
+        Bloom,
+        SoftFocus,
+        DetailBoost,
+        InkBleed,
+        SignalTear,
+        ShapeScreen,
+        CharacterScreen,
+        CharacterGlow,
+        Glow,
+        LightOrbs,
         ColoredPencil,
         Cutout,
         DryBrush,

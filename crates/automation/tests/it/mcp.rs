@@ -71,11 +71,26 @@ fn headless_in(root: &std::path::Path) -> PhotocraftMcp {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn the_owners_guide_reaches_every_agent() {
+    let guide = "No AI image generation. Save into Active.";
+    let client = connect(PhotocraftMcp::headless().with_guide(&format!("  {guide}\n"))).await;
+    let instructions = client.peer_info().and_then(|i| i.instructions.clone()).unwrap_or_default();
+    assert!(instructions.contains("command_list") && instructions.contains(guide), "{instructions}");
+    assert_eq!(text(&call(&client, "workspace_guide", json!({})).await), guide);
+    // Without a guide the tool says so, and an oversized one is cut at a character boundary.
+    let plain = connect(PhotocraftMcp::headless()).await;
+    assert!(text(&call(&plain, "workspace_guide", json!({})).await).contains("no workspace guide"));
+    let long = "é".repeat(40_000);
+    assert!(PhotocraftMcp::headless().with_guide(&long).guide().is_some_and(|g| g.len() <= photocraft_automation::server::MAX_GUIDE_BYTES));
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn lists_expected_tools() {
     let client = connect(PhotocraftMcp::headless()).await;
     let tools = client.list_all_tools().await.unwrap();
     let names: Vec<String> = tools.iter().map(|t| t.name.to_string()).collect();
     for n in [
+        "workspace_guide",
         "session_list",
         "doc_open",
         "doc_new",
@@ -1512,6 +1527,8 @@ async fn convention_tool_hints_match_what_each_tool_does() {
     let expected = [
         ("command_list", READ),
         ("doc_inspect", READ),
+        ("workspace_guide", READ),
+        ("files_list", READ),
         ("session_list", READ),
         ("render_preview", READ),
         ("doc_render_preview", READ),

@@ -17,7 +17,16 @@ fn annotated(mut tool: Tool) -> Tool {
     let title = chars.next().map(|c| c.to_uppercase().collect::<String>() + chars.as_str()).unwrap_or_default();
     let read = matches!(
         tool.name.as_ref(),
-        "command_list" | "doc_inspect" | "session_list" | "render_preview" | "doc_render_preview" | "ui_inspect" | "ui_screenshot" | "jobs_list"
+        "workspace_guide"
+            | "files_list"
+            | "command_list"
+            | "doc_inspect"
+            | "session_list"
+            | "render_preview"
+            | "doc_render_preview"
+            | "ui_inspect"
+            | "ui_screenshot"
+            | "jobs_list"
     );
     // Changes state without discarding anything: the scoped exports refuse to overwrite a file,
     // and switching the active document edits nothing.
@@ -33,7 +42,12 @@ impl ServerHandler for PhotocraftMcp {
     fn get_info(&self) -> ServerConfig {
         ServerConfig::new(ServerCapabilities::builder().enable_tools().enable_resources().build())
             .with_server_info(Implementation::new("photocraft", env!("CARGO_PKG_VERSION")))
-            .with_instructions(INSTRUCTIONS)
+            .with_instructions(match self.guide() {
+                Some(guide) => format!(
+                    "{INSTRUCTIONS}\n\nWORKSPACE GUIDE from the owner (also returned by the workspace_guide tool). Follow it for every task:\n\n{guide}"
+                ),
+                None => INSTRUCTIONS.to_string(),
+            })
     }
 
     async fn list_tools(&self, _: Option<PaginatedRequestParams>, _: RequestContext<RoleServer>) -> Result<ListToolsResult, McpError> {

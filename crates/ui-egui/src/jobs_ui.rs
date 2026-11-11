@@ -190,7 +190,7 @@ pub fn run(app: &mut PhotocraftApp, id: &str, params: Value) -> Result<Value, St
     // A place is also a job where there are no threads (the web build): the session steps it a
     // slice per frame, and every other command stays synchronous there.
     let place = matches!(id, "file.placeEmbedded" | "file.placeLinked") && place_in_background(app);
-    if !app.background_jobs && !place {
+    if !app.background_jobs && !place && id != "file.dither.batch" {
         return app.session.execute(id, params).map_err(|e| e.to_string());
     }
     match app.session.start(id, params).map_err(|e| e.to_string())? {
@@ -581,8 +581,8 @@ pub fn try_cancel(app: &mut PhotocraftApp, id: JobId) -> Result<(), CancelRefuse
 /// Handles one finished job: optional completion beep, waiting control replies, and the
 /// command-specific open, save, transform and recovery paths.
 fn on_event(app: &mut PhotocraftApp, ctx: &egui::Context, e: JobEvent) {
-    let cancelled_batch =
-        e.command == "file.automate.batch" && matches!(&e.outcome, JobOutcome::Done(result) if result.get("cancelled").and_then(Value::as_bool) == Some(true));
+    let cancelled_batch = matches!(e.command.as_str(), "file.automate.batch" | "file.dither.batch")
+        && matches!(&e.outcome, JobOutcome::Done(result) if result.get("cancelled").and_then(Value::as_bool) == Some(true));
     // Preferences ▸ General ▸ Beep When Done (off by default): a finished operation beeps, like
     // Photoshop's cue. Cancelling is the user's own action and stays silent.
     if matches!(e.outcome, JobOutcome::Done(_))
@@ -668,6 +668,21 @@ fn on_event(app: &mut PhotocraftApp, ctx: &egui::Context, e: JobEvent) {
         JobOutcome::Done(ref result) if matches!(e.command.as_str(), "file.print" | "file.printOneCopy") => {
             app.sync_views();
             crate::file_ui::print_status(app, result);
+        }
+        JobOutcome::Done(ref result) if e.command == "file.dither.batch" => {
+            let count = |key: &str| result[key].as_array().map_or(0, Vec::len);
+            let label = if cancelled_batch { "Dither Batch cancelled" } else { "Dither Batch" };
+            let summary = format!("{label} · {} saved · {} skipped · {} failed", count("files"), count("skipped"), count("errors"));
+            if let Some(dialog) = app.distort.gallery.as_mut() {
+                dialog.status = summary.clone();
+            }
+            let lines = result["errors"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|item| format!("{} — {}", item["file"].as_str().unwrap_or("Image"), item["error"].as_str().unwrap_or("Failed")))
+                .collect();
+            notices::post(app, summary, lines, count("errors") > 0, None);
         }
         JobOutcome::Done(_) if cancelled_batch => {
             app.ui.status = crate::i18n::fmt(tl!("Canceled {label}"), &[("label", &e.label)]);

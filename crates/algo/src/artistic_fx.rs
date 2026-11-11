@@ -13,6 +13,7 @@ use std::f32::consts::PI;
 use crate::photo_util::{par_rows, par_rows2};
 
 use photocraft_geom::Rect;
+use photocraft_raster::{Interrupt, Surface};
 
 use crate::Ctx;
 use crate::artistic::GalleryEffect;
@@ -22,6 +23,11 @@ use crate::fxutil::{box_blur_n, cell_point, gauss_blur_n, gauss_box_radii, rgba,
 use crate::image::Image;
 use crate::noise::hash01;
 
+mod dither;
+mod dither_effects;
+mod light_fx;
+pub(crate) mod stencil;
+
 type Px = [f32; 3];
 
 /// The working window: sRGB colour of every pixel of `r`.
@@ -30,9 +36,15 @@ pub(crate) struct Win {
     w: usize,
     h: usize,
     c: Vec<Px>,
+    opacity: Option<Vec<f32>>,
 }
 
 impl Win {
+    fn from_image(src: &Image, ctx: &Ctx) -> Self {
+        let r = src.rect;
+        Self { r, w: r.width() as usize, h: r.height() as usize, c: src.data.chunks_exact(src.ch).map(|px| rgb(rgba(ctx, px))).collect(), opacity: None }
+    }
+
     #[inline]
     fn xy(&self, i: usize) -> (i32, i32) {
         (self.r.x0 + (i % self.w) as i32, self.r.y0 + (i / self.w) as i32)
@@ -414,6 +426,15 @@ pub(crate) fn effect_reach(e: &GalleryEffect) -> i32 {
         F::ColoredPencil => 2,
         // Traced over the whole image before tiling (see [`Prepared`]).
         F::Cutout => 0,
+        F::PaletteDither | F::ShapeScreen | F::CharacterScreen => 0,
+        F::LensFlare | F::Sky | F::Aurora | F::Particles | F::PixelSort | F::Pixelate | F::Posterize | F::ChromaticAberration | F::WaveDisplace => {
+            light_fx::reach(e).unwrap_or(0)
+        }
+        F::BlockCompression | F::Bloom | F::CharacterGlow | F::SoftFocus | F::DetailBoost | F::InkBleed | F::SignalTear | F::Glow | F::LightOrbs => {
+            dither_effects::reach(e).unwrap_or(0)
+        }
+        F::SignalLines => 0,
+        F::ChannelSplit => g("distance").ceil() as i32 + 1,
         F::DryBrush | F::Fresco => kuwahara_reach(1 + g("brushSize") as usize) + gs(1.0) + 2,
         F::FilmGrain | F::DiffuseGlow | F::ChalkCharcoal | F::Reticulation | F::Grain | F::MosaicTiles | F::Texturizer => 0,
         F::RoughPastels => gs(0.6 + 1.2) + ((2.0 + g("strokeLength")) / 2.0) as i32 + 3,
@@ -535,62 +556,99 @@ pub(crate) fn reach(effects: &[GalleryEffect]) -> i32 {
 
 /// Runs a stack of effects over `out` (the source covers `out` grown by [`reach`]).
 pub(crate) fn run(effects: &[GalleryEffect], src: &Image, out: Rect, ctx: &Ctx) -> Vec<f32> {
-    let n = src.ch;
     let r = src.rect;
     let (w, h) = (r.width() as usize, r.height() as usize);
     if effects.is_empty() || w == 0 || h == 0 {
         return src.crop(out);
     }
-    let mut win = Win { r, w, h, c: src.data.chunks_exact(n).map(|px| rgb(rgba(ctx, px))).collect() };
+    let mut win = Win::from_image(src, ctx);
     // The reach that sized `src` comes from the clamped values, so the pixels must use them too.
     for e in effects.iter().map(GalleryEffect::clamped) {
-        apply(&e, &mut win, ctx);
+        apply(&e, &mut win, ctx, src, &Interrupt::NONE);
     }
     finish(&win, src, out, ctx)
 }
 
 /// Whether a stack needs the whole image at once (Cutout traces it).
 pub(crate) fn is_global(effects: &[GalleryEffect]) -> bool {
-    effects.iter().any(|e| e.filter == F::Cutout)
+    has_dither(effects) || effects.iter().any(|e| e.filter == F::Cutout)
+}
+
+pub(crate) fn has_dither(effects: &[GalleryEffect]) -> bool {
+    effects.iter().any(|e| matches!(e.filter, F::PaletteDither | F::ShapeScreen | F::CharacterScreen))
 }
 
 /// A stack with a Cutout, prepared once for all tiles: the effects up to the last Cutout run
 /// over the whole image and it is traced; each tile then only fills in the traced shapes and
 /// runs the effects after it.
-pub(crate) struct Prepared {
-    traced: cutout::Traced,
-    rest: Vec<GalleryEffect>,
+pub(crate) enum Prepared {
+    Traced { traced: cutout::Traced, rest: Vec<GalleryEffect> },
+    Dithered(Win),
 }
 
 impl Prepared {
     /// `None` for a stack that has no Cutout (it runs tile by tile as usual).
-    pub(crate) fn new(effects: &[GalleryEffect], src: &Image, ctx: &Ctx) -> Option<Prepared> {
+    pub(crate) fn new(effects: &[GalleryEffect], src: &Image, ctx: &Ctx, ctl: &Interrupt) -> Option<Prepared> {
         // Held to the declared ranges once here (see `run`), so the traced shapes and the tiles agree.
         let effects = &effects.iter().map(GalleryEffect::clamped).collect::<Vec<_>>();
-        let last = effects.iter().rposition(|e| e.filter == F::Cutout)?;
         let r = src.rect;
-        let (w, h) = (r.width() as usize, r.height() as usize);
-        let mut win = Win { r, w, h, c: src.data.chunks_exact(src.ch).map(|px| rgb(rgba(ctx, px))).collect() };
+        let has_dither = has_dither(effects);
+        let last_cutout = effects.iter().rposition(|e| e.filter == F::Cutout);
+        if !has_dither && last_cutout.is_none() {
+            return None;
+        }
+        let mut win = Win::from_image(src, ctx);
+        // Diffusion carries error across rows and cells. Render this stack once from its
+        // full origin so panning, selection previews, and tile size cannot change its pattern.
+        if has_dither {
+            for e in effects {
+                if ctl.cancelled() {
+                    return None;
+                }
+                apply(e, &mut win, ctx, src, ctl);
+            }
+            return Some(Prepared::Dithered(win));
+        }
+        let last = last_cutout?;
         for e in effects.get(..last).unwrap_or_default() {
-            apply(e, &mut win, ctx);
+            apply(e, &mut win, ctx, src, ctl);
         }
         let traced = cutout::trace(&win.c, r, &cutout_settings(effects.get(last)?));
-        Some(Prepared { traced, rest: effects.get(last + 1..).unwrap_or_default().to_vec() })
+        Some(Prepared::Traced { traced, rest: effects.get(last + 1..).unwrap_or_default().to_vec() })
     }
 
     /// The stack's result over `out` (`src` is the image it was prepared from).
     pub(crate) fn run(&self, src: &Image, out: Rect, ctx: &Ctx) -> Vec<f32> {
-        let r = out.inflate(reach(&self.rest)).intersect(&src.rect);
+        let (traced, rest) = match self {
+            Prepared::Dithered(win) => return finish(win, src, out, ctx),
+            Prepared::Traced { traced, rest } => (traced, rest),
+        };
+        let r = out.inflate(reach(rest)).intersect(&src.rect);
         let (w, h) = (r.width() as usize, r.height() as usize);
         if w == 0 || h == 0 {
             return src.crop(out);
         }
-        let mut win = Win { r, w, h, c: self.traced.render(r) };
-        for e in &self.rest {
-            apply(e, &mut win, ctx);
+        let mut win = Win { r, w, h, c: traced.render(r), opacity: None };
+        for e in rest {
+            apply(e, &mut win, ctx, src, &Interrupt::NONE);
         }
         finish(&win, src, out, ctx)
     }
+}
+
+/// The source's alpha over the window (0 outside the source).
+fn source_alpha(win: &Win, src: &Image) -> Vec<f32> {
+    let sw = src.rect.width() as usize;
+    (0..win.c.len())
+        .map(|i| {
+            let (x, y) = win.xy(i);
+            if !src.rect.contains(x, y) || src.ch == 0 {
+                return 0.0;
+            }
+            let at = ((y - src.rect.y0) as usize * sw + (x - src.rect.x0) as usize) * src.ch + src.ch - 1;
+            src.data.get(at).copied().unwrap_or(1.0)
+        })
+        .collect()
 }
 
 /// `out` of the source with its colour from `win` (alpha kept).
@@ -600,7 +658,12 @@ fn finish(win: &Win, src: &Image, out: Rect, ctx: &Ctx) -> Vec<f32> {
     let ow = out.width() as usize;
     for (i, px) in res.chunks_exact_mut(n).enumerate() {
         let (x, y) = (out.x0 + (i % ow) as i32, out.y0 + (i / ow) as i32);
-        let a = if ctx.alpha { px[n - 1] } else { 1.0 };
+        let a = if ctx.alpha {
+            let index = (y - win.r.y0).max(0) as usize * win.w + (x - win.r.x0).max(0) as usize;
+            win.opacity.as_ref().and_then(|values| values.get(index)).copied().unwrap_or(px[n - 1])
+        } else {
+            1.0
+        };
         let c = win.at(x, y);
         set_rgba(ctx, px, [clamp01(c[0]), clamp01(c[1]), clamp01(c[2]), a]);
         if ctx.alpha {
@@ -612,10 +675,48 @@ fn finish(win: &Win, src: &Image, out: Rect, ctx: &Ctx) -> Vec<f32> {
 
 /// Applies one gallery effect to the working window in place. Each category handles its own
 /// filters and reports whether the effect was one of them.
-fn apply(e: &GalleryEffect, win: &mut Win, ctx: &Ctx) {
+fn apply(e: &GalleryEffect, win: &mut Win, ctx: &Ctx, src: &Image, ctl: &Interrupt) {
+    if matches!(e.filter, F::ShapeScreen | F::CharacterScreen) {
+        stencil::apply(e, win, src, ctx.alpha, ctl, None);
+        return;
+    }
+    // Light effects on a layer with transparency also raise its coverage (a glow shows over empty
+    // pixels), so they work from the layer's alpha.
+    if ctx.alpha && win.opacity.is_none() && (matches!(e.filter, F::Bloom | F::Glow | F::LightOrbs) || light_fx::LIGHTS.contains(&e.filter)) {
+        win.opacity = Some(source_alpha(win, src));
+    }
+    if light_fx::apply(e, win, ctx, ctl) {
+        return;
+    }
+    if dither::apply(e, win, src, ctx.alpha, ctl)
+        || matches!(
+            e.filter,
+            F::BlockCompression | F::Bloom | F::CharacterGlow | F::SoftFocus | F::DetailBoost | F::InkBleed | F::SignalTear | F::Glow | F::LightOrbs
+        ) && dither_effects::apply(e, win, ctl)
+    {
+        return;
+    }
     let handled =
         apply_artistic(e, win) || apply_brush_strokes(e, win) || apply_distort(e, win) || apply_sketch(e, win, ctx) || apply_stylize_texture(e, win, ctx);
     debug_assert!(handled, "every gallery filter belongs to a category");
+}
+
+/// Extract the character choices from the same float stack used for raster screening.
+pub fn character_grid(surface: &Surface, canvas: Rect, prefix: &[GalleryEffect], character: &GalleryEffect) -> Option<String> {
+    let bounds = canvas.union(&surface.content_bounds());
+    if canvas.is_empty() || bounds.size().area() > 40_000_000 || character.filter != F::CharacterScreen {
+        return None;
+    }
+    let fmt = surface.format();
+    let ctx = Ctx { bounds: canvas, mode: fmt.mode, alpha: fmt.alpha };
+    let src = Image::read(surface, bounds);
+    let mut win = Win::from_image(&src, &ctx);
+    for effect in prefix.iter().map(GalleryEffect::clamped) {
+        apply(&effect, &mut win, &ctx, &src, &Interrupt::NONE);
+    }
+    let mut text = String::new();
+    stencil::apply(&character.clamped(), &mut win, &src, fmt.alpha, &Interrupt::NONE, Some((&mut text, canvas)));
+    Some(text)
 }
 
 /// Artistic filters: the painterly looks of the gallery.
@@ -745,7 +846,7 @@ fn apply_artistic(e: &GalleryEffect, win: &mut Win) -> bool {
             if len >= 1.0 {
                 let mut soft = win.c.clone();
                 blur3(&mut soft, w, h, 0.6 + (1.0 - det) * 1.2);
-                let src = Win { r: win.r, w, h, c: soft };
+                let src = Win { r: win.r, w, h, c: soft, opacity: None };
                 for i in 0..win.c.len() {
                     let (x, y) = win.xy(i);
                     let (c, t) = paint_stroke(&src, x, y, (1, -1), 2.0 + len, 1.5, 51);
@@ -828,7 +929,7 @@ fn apply_brush_strokes(e: &GalleryEffect, win: &mut Win) -> bool {
             let mut soft = win.c.clone();
             blur3(&mut soft, w, h, 0.8);
             let l: Vec<f32> = soft.iter().map(lum).collect();
-            let src = Win { r: win.r, w, h, c: soft };
+            let src = Win { r: win.r, w, h, c: soft, opacity: None };
             for i in 0..win.c.len() {
                 let (x, y) = win.xy(i);
                 let k = smoothstep(1.0 - bal - 0.05, 1.0 - bal + 0.05, l[i]);
@@ -888,7 +989,7 @@ fn apply_brush_strokes(e: &GalleryEffect, win: &mut Win) -> bool {
             let rad = g("sprayRadius");
             let feature = 1.0 + g("smoothness") * 0.35;
             let reach = (rad * 1.2 / feature).min(rad);
-            let src = Win { r: win.r, w, h, c: win.c.clone() };
+            let src = Win { r: win.r, w, h, c: win.c.clone(), opacity: None };
             for i in 0..win.c.len() {
                 let (x, y) = win.xy(i);
                 let (fx, fy) = (x as f32 / feature, y as f32 / feature);
@@ -900,7 +1001,7 @@ fn apply_brush_strokes(e: &GalleryEffect, win: &mut Win) -> bool {
         F::SprayedStrokes => {
             let rad = g("sprayRadius");
             let sc = 1.2;
-            let src = Win { r: win.r, w, h, c: win.c.clone() };
+            let src = Win { r: win.r, w, h, c: win.c.clone(), opacity: None };
             for i in 0..win.c.len() {
                 let (x, y) = win.xy(i);
                 let (fx, fy) = (x as f32 / sc, y as f32 / sc);
@@ -952,7 +1053,7 @@ fn apply_distort(e: &GalleryEffect, win: &mut Win) -> bool {
             let s = (g("scaling") / 100.0).clamp(0.5, 2.0);
             let sign = if e.flag("invert") { -1.0 } else { 1.0 };
             let max = dist * 2.0;
-            let src = Win { r: win.r, w, h, c: win.c.clone() };
+            let src = Win { r: win.r, w, h, c: win.c.clone(), opacity: None };
             for i in 0..win.c.len() {
                 let (x, y) = win.xy(i);
                 let (fx, fy) = (x as f32, y as f32);
@@ -966,7 +1067,7 @@ fn apply_distort(e: &GalleryEffect, win: &mut Win) -> bool {
         F::OceanRipple => {
             let s = 2.0 + g("rippleSize") * 1.2;
             let mag = g("rippleMagnitude") * 0.9;
-            let src = Win { r: win.r, w, h, c: win.c.clone() };
+            let src = Win { r: win.r, w, h, c: win.c.clone(), opacity: None };
             for i in 0..win.c.len() {
                 let (x, y) = win.xy(i);
                 let (fx, fy) = (x as f32 / s, y as f32 / s);
@@ -1295,7 +1396,7 @@ fn apply_stylize_texture(e: &GalleryEffect, win: &mut Win, ctx: &Ctx) -> bool {
         F::Patchwork => {
             let size = patch_size(e);
             let rel = g("relief") / 25.0;
-            let src = Win { r: win.r, w, h, c: win.c.clone() };
+            let src = Win { r: win.r, w, h, c: win.c.clone(), opacity: None };
             let hv = |x: f32, y: f32| {
                 let (bx, by) = ((x / size).floor() as i32, (y / size).floor() as i32);
                 let (u, v) = (x.rem_euclid(size), y.rem_euclid(size));
@@ -1318,7 +1419,7 @@ fn apply_stylize_texture(e: &GalleryEffect, win: &mut Win, ctx: &Ctx) -> bool {
             let b = ctx.bounds;
             let (cx, cy) = ((b.x0 + b.x1) as f32 / 2.0, (b.y0 + b.y1) as f32 / 2.0);
             let half = (b.width().max(b.height()) as f32 / 2.0).max(1.0);
-            let src = Win { r: win.r, w, h, c: win.c.clone() };
+            let src = Win { r: win.r, w, h, c: win.c.clone(), opacity: None };
             for i in 0..win.c.len() {
                 let (x, y) = win.xy(i);
                 let (fx, fy) = (x as f32 + 0.5, y as f32 + 0.5);
@@ -1570,7 +1671,7 @@ mod tests {
             assert_eq!(crate::GalleryFilter::from_key(f.key()), Some(*f));
             assert_eq!(crate::GalleryFilter::from_key(f.command_id()), Some(*f));
         }
-        assert_eq!(crate::GalleryFilter::ALL.len(), 47);
+        assert_eq!(crate::GalleryFilter::ALL.len(), 70);
         let mut e = GalleryEffect::new(crate::GalleryFilter::Texturizer);
         assert_eq!(e.choice("texture"), "canvas");
         assert_eq!(e.choice("light"), "top");

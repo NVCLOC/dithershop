@@ -708,6 +708,12 @@ pub fn native(automation: Option<photocraft_automation::AuthorizedWorkspace>) ->
             Ok(photocraft_ui_egui::AutomationReadResult { name, bytes, save_path })
         }) as photocraft_ui_egui::AutomationReadFn
     });
+    let automation_list = automation.clone().map(|workspace| {
+        Box::new(move |path: &str, recursive: bool, limit: usize| {
+            let entries = workspace.list(path, recursive, limit).map_err(|error| error.to_string())?;
+            serde_json::to_value(entries).map(|entries| serde_json::json!({"entries": entries})).map_err(|error| error.to_string())
+        }) as photocraft_ui_egui::AutomationListFn
+    });
     let automation_write = automation.clone().map(|workspace| {
         Box::new(move |path: &str, bytes: &[u8]| workspace.write(path, bytes).map_err(|error| error.to_string())) as photocraft_ui_egui::AutomationWriteFn
     });
@@ -750,6 +756,7 @@ pub fn native(automation: Option<photocraft_automation::AuthorizedWorkspace>) ->
         })),
         same_file: Some(Box::new(|a: &str, b: &str| same_entry(Path::new(a), Path::new(b), same_file))),
         automation_read,
+        automation_list,
         automation_write,
         automation_open_pcraft,
         automation_save,
@@ -762,8 +769,8 @@ pub fn native(automation: Option<photocraft_automation::AuthorizedWorkspace>) ->
         inbox: None,
         open_url: Some(Box::new(|url: &str| open::that(url).map_err(|e| e.to_string()))),
         beep: Some(platform_beep),
-        check_updates: Some(crate::updates::service()),
-        last_update: Some(crate::updates::last_update),
+        check_updates: None,
+        last_update: None,
         clipboard_set_image: Some({
             let clip = clip.clone();
             guarded_clipboard_set(move |w: u32, h: u32, px: &[u8]| {

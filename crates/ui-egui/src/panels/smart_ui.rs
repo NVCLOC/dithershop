@@ -65,6 +65,9 @@ pub fn thumb_badge(ui: &egui::Ui, l: &Layer, thumb: Rect) {
 /// filter PhotoCraft doesn't implement shows its own name and is marked as kept as is.
 pub(crate) fn filter_label(f: &photocraft_doc::SmartFilter) -> String {
     let command = f.command.as_str();
+    if command == "filter.filterGallery" && f.params["ditherStudio"] == true {
+        return "Dither Studio".into();
+    }
     if command == photocraft_engine::smart_cmds::UNSUPPORTED_FILTER {
         let name = f.params.get("name").and_then(Value::as_str).unwrap_or("Smart filter");
         return format!("{} (kept, not editable)", name.trim_end_matches("...").trim_end_matches('…'));

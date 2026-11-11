@@ -71,6 +71,8 @@ pub use cmd::adjust_cmds;
 pub use cmd::align_cmds;
 pub use cmd::analysis_cmds;
 pub use cmd::artboard_cmds;
+#[cfg(not(target_arch = "wasm32"))]
+pub use cmd::asset_cmds;
 pub use cmd::atn_cmds;
 pub use cmd::automate_cmds;
 pub use cmd::background_cmds;
@@ -92,6 +94,8 @@ pub use cmd::export_preset_cmds;
 pub use cmd::exr_cmds;
 pub use cmd::extra_cmds;
 pub use cmd::face_cmds;
+#[cfg(not(target_arch = "wasm32"))]
+pub use cmd::ffmpeg;
 pub use cmd::file_cmds;
 pub use cmd::fill_cmds;
 pub use cmd::fill_key_cmds;

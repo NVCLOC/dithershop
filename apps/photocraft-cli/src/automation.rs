@@ -91,6 +91,17 @@ pub(crate) fn mcp(a: &McpArgs, err: &mut dyn Write) -> Result {
             PhotocraftMcp::with_headless(h)
         }
     };
+    let server = match &a.guide_file {
+        // A missing or unreadable guide is reported, never fatal: the agent still gets the tools.
+        Some(path) => match std::fs::read(path) {
+            Ok(bytes) => server.with_guide(&String::from_utf8_lossy(&bytes)),
+            Err(e) => {
+                let _ = writeln!(err, "warning: --guide-file {}: {e}", path.display());
+                server
+            }
+        },
+        None => server,
+    };
     let rt = tokio::runtime::Builder::new_multi_thread().enable_all().build()?;
     Ok(rt.block_on(server.serve_stdio())?)
 }

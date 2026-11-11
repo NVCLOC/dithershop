@@ -173,6 +173,14 @@ impl Headless {
     }
 
     /// Open a file with optional high-memory approval and make it the active document.
+    /// Files and folders beneath the read roots (see [`AuthorizedWorkspace::list`]).
+    pub fn list_files(&self, path: &str, recursive: bool, limit: usize) -> Result<Value, AutomationError> {
+        match &self.filesystem {
+            Filesystem::Workspace(workspace) => Ok(serde_json::json!({"entries": workspace.list(path, recursive, limit)?})),
+            _ => Err(AutomationError::BadRequest("listing files needs --automation-read-root folders".into())),
+        }
+    }
+
     pub fn open_with_approval(&mut self, path: &Path, approve_high_memory: bool) -> Result<Value, AutomationError> {
         let opts = photocraft_io::ImportOptions { psd_high_memory_approved: approve_high_memory, ..Default::default() };
         self.open_with_options(path, &opts)

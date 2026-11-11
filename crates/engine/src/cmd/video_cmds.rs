@@ -27,7 +27,7 @@ const MAX_GIF_SIDE: u64 = 65_535;
 
 /// Reject a GIF render whose canvas or frames-times-canvas staging would be unreasonable, before any
 /// frame is rendered. All sums are checked in `u64`.
-fn check_gif_budget(w: u64, h: u64, frames: u64) -> std::result::Result<(), String> {
+pub(crate) fn check_gif_budget(w: u64, h: u64, frames: u64) -> std::result::Result<(), String> {
     if w > MAX_GIF_SIDE || h > MAX_GIF_SIDE {
         return Err(format!("{w} × {h} is too large to render as an animated GIF (the GIF format allows {MAX_GIF_SIDE} pixels per side)"));
     }
@@ -49,6 +49,7 @@ fn check_gif_budget(w: u64, h: u64, frames: u64) -> std::result::Result<(), Stri
 pub fn sync(doc: &mut Document) {
     let cur = doc.timeline.as_ref().map_or(0, |t| t.current);
     sync_layers(&mut doc.layers, cur);
+    crate::gallery_cmds::dither_motion::sync_smart_filters(doc);
 }
 
 fn sync_layers(layers: &mut [Layer], cur: usize) {
@@ -390,6 +391,12 @@ fn tiff_page_error(display: &std::path::Path, name: &str, page: usize, error: ph
 /// document's format.
 fn load_frames(path: &str, fmt: photocraft_color::PixelFormat, opts: &photocraft_io::ImportOptions) -> Result<Footage> {
     let p = std::path::Path::new(path);
+    // A video container goes through the user's FFmpeg into a temporary PNG sequence, read below.
+    #[cfg(not(target_arch = "wasm32"))]
+    if p.is_file() && crate::ffmpeg::is_video_path(p) {
+        let (frames, fps) = crate::ffmpeg::load_video(p, footage_byte_limit(), |dir| load_frames(dir, fmt, opts).map(|f| f.frames))?;
+        return Ok(Footage { frames, fps: Some(fps) });
+    }
     let is_img = |f: &std::path::Path| {
         matches!(
             f.extension().and_then(|e| e.to_str()).map(|e| e.to_ascii_lowercase()).as_deref(),
@@ -501,6 +508,8 @@ fn new_from_file(s: &mut Session, p: &Value) -> Result<Value> {
         .ok_or_else(|| EngineError::BadParams { cmd: "layer.videoLayers.newVideoLayerFromFile".into(), msg: "need `path`".into() })?
         .to_string();
     let fmt = s.active().ok_or(EngineError::NoDocument)?.doc.pixel_format();
+    #[cfg(not(target_arch = "wasm32"))]
+    crate::ffmpeg::adopt_prefs(s);
     let Footage { frames, fps: footage_fps } = load_frames(&path, fmt, &footage_import_options(s))?;
     // An explicit `fps` wins, then the rate the footage implies, then 30.
     let fps = crate::timeline_cmds::fps_param("layer.videoLayers.newVideoLayerFromFile", p)?.or(footage_fps).unwrap_or(30.0);
@@ -722,7 +731,7 @@ pub fn render_video_with(
 /// One animated GIF frame from straight RGBA pixels, as Save for Web's GIF does (#3061): pixels
 /// under 50 % opacity get the frame's transparent index, the rest are drawn opaque, and the
 /// palette is built from the visible pixels with one entry kept for transparency.
-fn gif_frame(mut px: Vec<[f32; 4]>, w: usize, delay_cs: u16) -> Result<photocraft_codecs::web::GifFrame> {
+pub(crate) fn gif_frame(mut px: Vec<[f32; 4]>, w: usize, delay_cs: u16) -> Result<photocraft_codecs::web::GifFrame> {
     use photocraft_algo::quantize::{self, Dither, Forced, PaletteKind};
     let transparent = px.iter().any(|p| p[3] < 0.5);
     let visible: Vec<[f32; 4]> = px.iter().filter(|p| p[3] >= 0.5).map(|p| [p[0], p[1], p[2], 1.0]).collect();

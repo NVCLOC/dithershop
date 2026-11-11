@@ -26,9 +26,10 @@
 // Release builds on Windows are GUI-subsystem apps, so launching from the Start Menu or Explorer
 // doesn't open a console window. (`--help`, `--version` and usage errors then only show when
 // redirected.)
-#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+#![cfg_attr(windows, windows_subsystem = "windows")]
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
+mod agent_config;
 mod app_dirs;
 mod app_icon;
 mod appearance;
@@ -72,7 +73,6 @@ mod startup_report;
 // Tablet support (macOS AppKit monitor, Linux X11/Wayland, Windows barrel button).
 mod tablet;
 mod ui_state;
-mod updates;
 mod window_frame;
 
 use photocraft_engine::Session;
@@ -151,7 +151,7 @@ fn native_options(custom_titlebar: bool) -> eframe::NativeOptions {
     eframe::NativeOptions {
         viewport: viewport
             .with_app_id(APP_ID)
-            .with_title("PhotoCraft")
+            .with_title("Dithershop")
             .with_inner_size([1440.0, 900.0])
             .with_min_inner_size([760.0, 480.0])
             .with_drag_and_drop(true)
@@ -287,6 +287,9 @@ fn control_setup(
     cli_port: Option<u16>,
     auth: photocraft_automation::args::ControlArgs,
     automation: &photocraft_automation::args::AutomationArgs,
+    // False for the installed settings: a busy port or bad folder there turns agent control off
+    // for this launch rather than stopping the app from opening.
+    required: bool,
 ) -> Option<(std::net::TcpListener, String, photocraft_automation::workspace::AuthorizedWorkspace)> {
     let (port, warning) = control_port_for(cli_port, &integrations(services::prefs_file().as_deref()));
     if let Some(warning) = &warning {
@@ -297,6 +300,9 @@ fn control_setup(
         Ok(listener) => listener,
         Err(error) => {
             eprintln!("photocraft: control server failed to bind 127.0.0.1:{port}: {error}");
+            if !required {
+                return None;
+            }
             std::process::exit(2);
         }
     };
@@ -305,6 +311,9 @@ fn control_setup(
         Ok(token) => token,
         Err(e) => {
             eprintln!("photocraft: cannot configure control authentication: {e}");
+            if !required {
+                return None;
+            }
             std::process::exit(2);
         }
     };
@@ -319,6 +328,9 @@ fn control_setup(
         Ok(workspace) => workspace,
         Err(error) => {
             eprintln!("photocraft: cannot configure automation workspace: {error}");
+            if !required {
+                return None;
+            }
             std::process::exit(2);
         }
     };
@@ -346,15 +358,6 @@ fn main() -> eframe::Result {
     // Then, so the panic hook and every start-up warning are recorded (`logging`).
     let logger = logging::install();
     crash_guard::install_hook();
-    #[cfg(not(target_arch = "wasm32"))]
-    if let Some(done) = craft_update::self_update::finish(&photocraft_ui_egui::UPDATE_APP, &std::env::args_os().skip(1).collect::<Vec<_>>()) {
-        if let Err(e) = done {
-            eprintln!("PhotoCraft update helper failed: {e}");
-            std::process::exit(1);
-        }
-        return Ok(());
-    }
-
     // The system font scan can take seconds (minutes on some Macs): run it off the UI thread.
     photocraft_ui_egui::type_tool::warm_fonts();
     // `--help` and `--version` print to standard output and exit 0. A usage error (an unknown
@@ -371,9 +374,9 @@ fn main() -> eframe::Result {
         present_mode,
         frame_latency,
         stroke_trace,
-        control: control_port,
-        auth,
-        automation,
+        control: mut control_port,
+        mut auth,
+        mut automation,
         mut launch_options,
     } = launch;
 
@@ -397,8 +400,11 @@ fn main() -> eframe::Result {
     #[cfg(target_os = "macos")]
     let _ = (new_instance, &launch_options);
 
+    // A launch without control flags takes the installed agent settings, so agents reach this
+    // window however it was opened (`agent_config`). Only the primary gets here.
+    let from_file = agent_config::apply(agent_config::load(services::config_dir().as_deref()), &mut control_port, &mut auth, &mut automation);
     // Bind and authenticate the authorized control listener before display/GPU initialization.
-    let control = control_setup(control_port, auth, &automation);
+    let control = control_setup(control_port, auth, &automation, !from_file);
 
     #[cfg(target_os = "linux")]
     let native_session = linux_libs::session_from_env(|name| std::env::var(name).ok());
@@ -495,7 +501,7 @@ fn main() -> eframe::Result {
     let created_in_callback = app_created.clone();
     let started_sentinel = sentinel.clone();
     let result = eframe::run_native(
-        "PhotoCraft",
+        "Dithershop",
         options,
         Box::new(move |cc| {
             created_in_callback.store(true, std::sync::atomic::Ordering::Relaxed);
@@ -515,13 +521,14 @@ fn main() -> eframe::Result {
                 }
             }
             #[cfg(target_os = "linux")]
-            let session = {
+            let mut session = {
                 let mut session = Session::new();
                 session.print_spooler = print_portal::spooler();
                 session
             };
             #[cfg(not(target_os = "linux"))]
-            let session = Session::new();
+            let mut session = Session::new();
+            session.edit_prefs(|prefs| prefs.interface.dark_theme = photocraft_engine::prefs::DarkTheme::Studio);
             PhotocraftApp::install_type_reset_hooks(&cc.egui_ctx);
             let mut app = PhotocraftApp::new(session, services);
             app.min_frame_ms = uncapped.then_some(1000.0 / 240.0);

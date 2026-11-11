@@ -903,3 +903,15 @@ mod dialog {
         }
     }
 }
+
+/// Instagram's feed and Stories show a post at 1080 px wide: any other width is resampled, which
+/// blurs dithered pixel art. Every Instagram preset but the profile picture is exactly that wide.
+#[test]
+fn instagram_presets_are_1080_wide_at_instagram_ratios() {
+    let presets = CATEGORIES.iter().find(|c| c.0 == "Instagram").unwrap().1;
+    let ratios: Vec<(u32, u32)> = presets.iter().filter(|p| !p.0.contains("Profile")).map(|p| (p.1, p.2)).collect();
+    assert!(ratios.iter().all(|(w, _)| *w == 1080), "{ratios:?}");
+    for (w, h) in [(1080, 1440), (1080, 1350), (1080, 1080), (1080, 1920)] {
+        assert!(ratios.contains(&(w, h)), "missing {w}x{h}");
+    }
+}

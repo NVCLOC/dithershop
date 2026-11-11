@@ -16,6 +16,7 @@ use std::hash::{Hash, Hasher};
 use egui::{Align2, Color32, FontId, Rect as ERect, Sense, Stroke, TextureHandle, pos2, vec2};
 use photocraft_algo::{FilterParams, GALLERY_CATEGORIES, GalleryFilter};
 use photocraft_doc::{DocId, LayerId};
+use photocraft_engine::gallery_cmds::dither_motion::{self, Motion};
 use photocraft_geom::Rect;
 use photocraft_raster::{Interrupt, Surface};
 use serde_json::{Map, Value, json};
@@ -25,6 +26,8 @@ use crate::edit_history::{EditHistory, Step};
 use crate::filter_dialog::{Kind, parse_spec};
 use crate::theme::Tokens;
 use crate::widgets;
+
+mod dither_ui;
 
 const MID_W: f32 = 300.0;
 const RIGHT_W: f32 = 290.0;
@@ -72,11 +75,21 @@ pub struct GalleryDialog {
     layer_name: String,
     canvas: Rect,
     src: Surface,
+    selection: Option<Surface>,
     target: Value,
     /// Apply order: index 0 runs first (shown at the bottom of the list).
     pub effects: Vec<EffectLayer>,
     pub selected: usize,
-    open: [bool; 6],
+    open: [bool; GALLERY_CATEGORIES.len()],
+    studio: bool,
+    before: bool,
+    frozen_preview: Option<Value>,
+    preview_only: bool,
+    proof: Option<TextureHandle>,
+    plate_settings: photocraft_engine::gallery_cmds::PlateSettings,
+    svg_threshold: f32,
+    shape_import: usize,
+    pub(crate) status: String,
     foreground: [f32; 4],
     background: [f32; 4],
     /// Screen px per document px (0 = fit) and the view centre (document px).
@@ -100,7 +113,23 @@ pub struct GalleryDialog {
     /// Editing smart filter `index` of the layer: OK updates it instead of adding a filter.
     pub smart_filter: Option<usize>,
     history: EditHistory<Vec<EffectLayer>>,
+    /// Dither Studio motion: the stack's clock and the frame shown.
+    pub(crate) motion: Motion,
+    pub frame: usize,
+    /// Playing (`Some(true)` waits for each rendered frame, `Some(false)` drops frames to keep time).
+    pub play: Option<bool>,
+    play_clock: f64,
+    /// Rendered preview frames by preview key, for rendered playback, and the settings they share.
+    frames: std::collections::HashMap<u64, TextureHandle>,
+    frames_base: u64,
+    /// A video layer's frames: the preview reads the frame at the playhead.
+    video: Option<Vec<Surface>>,
+    /// What `video.ffmpeg.status` reported when the studio opened.
+    ffmpeg: Option<String>,
 }
+
+/// Most rendered frames kept for rendered playback.
+const MAX_CACHED_FRAMES: usize = 600;
 
 impl GalleryDialog {
     pub fn describe(&self) -> Value {
@@ -113,13 +142,28 @@ impl GalleryDialog {
             "previewMs": self.preview_ms,
             "rendering": self.rendering().is_some(),
             "smartFilter": self.smart_filter,
+            "studio": self.studio,
+            "motion": self.motion.to_json(),
+            "frame": self.frame,
+            "playing": self.play.map(|rendered| if rendered { "rendered" } else { "quick" }),
+            "renderedFrames": self.frames.len(),
+            "video": self.video.as_ref().map(Vec::len),
         })
     }
 
     /// The command params for the current stack.
     pub fn params(&self) -> Value {
-        let p =
+        let mut p =
             json!({"effects": self.effects.iter().map(EffectLayer::to_json).collect::<Vec<_>>(), "foreground": self.foreground, "background": self.background});
+        if self.studio {
+            p["ditherStudio"] = json!(true);
+            p["motion"] = self.motion.to_json();
+            // The frame matters only when something changes over time, so a still stack keeps
+            // one preview however the playhead moves.
+            if self.video.is_some() || dither_motion::is_animated(&p) {
+                p["frame"] = json!(self.frame);
+            }
+        }
         crate::distort_ui::with_filter_target(p, &self.target)
     }
 
@@ -130,6 +174,21 @@ impl GalleryDialog {
             return Some(j.ctl.fraction());
         }
         None
+    }
+
+    /// Moves the playhead (clamped to the motion clock); a video layer shows its frame there.
+    pub(crate) fn set_frame(&mut self, frame: usize) {
+        self.frame = frame.min(self.motion.duration.saturating_sub(1));
+        if let Some(frames) = &self.video
+            && let Some(f) = frames.get(self.frame.min(frames.len().saturating_sub(1)))
+        {
+            self.src = f.clone();
+        }
+    }
+
+    /// The frame on the motion clock (inside the loop range), where keys are read and set.
+    pub(crate) fn local_frame(&self) -> usize {
+        self.motion.local(self.frame)
     }
 
     fn cur(&mut self) -> &mut EffectLayer {
@@ -145,6 +204,9 @@ impl GalleryDialog {
     }
 
     fn add(&mut self) {
+        if self.effects.len() >= 32 {
+            return;
+        }
         // Like Photoshop: the new effect layer starts as a copy of the selected one, above it.
         let e = self.cur().clone();
         self.selected = (self.selected + 1).min(self.effects.len());
@@ -213,12 +275,14 @@ fn render(src: &Surface, params: &Value) -> Surface {
 /// (same bounds, same canvas-edge handling, textures and noise seeded by document position), so
 /// the pixels equal the same crop of the applied result; then `k`×`k` blocks are averaged.
 /// `None` when cancelled.
-fn preview_pixels(src: &Surface, canvas: Rect, params: &Value, vis: Rect, k: u32, ctl: &Interrupt) -> Option<Surface> {
+fn preview_pixels(src: &Surface, canvas: Rect, params: &Value, vis: Rect, k: u32, selection: Option<&Surface>, ctl: &Interrupt) -> Option<Surface> {
     let effects = photocraft_engine::gallery_cmds::effects_from_json(params).unwrap_or_default();
     let fp = FilterParams::FilterGallery { effects };
     let content = src.content_bounds();
-    let area = photocraft_algo::output_area(&fp, content, canvas, None).intersect(&vis);
-    let mut full = if area.is_empty() { src.clone() } else { photocraft_algo::apply_in_with(src, &fp, area, canvas, None, canvas.union(&content), ctl)? };
+    let sel_bounds = selection.map(Surface::content_bounds);
+    let bounds = if fp.sizes_by_canvas() { canvas } else { sel_bounds.filter(|b| !b.is_empty()).unwrap_or(canvas) };
+    let area = photocraft_algo::output_area(&fp, content, bounds, sel_bounds).intersect(&vis);
+    let mut full = if area.is_empty() { src.clone() } else { photocraft_algo::apply_in_with(src, &fp, area, bounds, selection, canvas.union(&content), ctl)? };
     if let Some(colors) = photocraft_engine::color_channels::explicit(params, src.format().mode.color_channels()).ok()? {
         photocraft_engine::color_channels::restrict_region(src, &mut full, colors, area).ok()?;
     }
@@ -317,10 +381,27 @@ fn colour_param(p: &Value, key: &str) -> Option<[f32; 4]> {
 /// Opens the dialog on the active layer, starting from the last gallery stack used.
 pub fn open(app: &mut PhotocraftApp) -> Result<(), String> {
     let (layer, src, _) = crate::distort_ui::active_filter_target(app)?;
-    let last = app.session.journal.iter().rev().find(|(id, _)| id == "filter.filterGallery").map(|(_, p)| p.clone());
+    let last = app.session.journal.iter().rev().find(|(id, p)| id == "filter.filterGallery" && p["ditherStudio"] != true).map(|(_, p)| p.clone());
     let effects = last.as_ref().map(effects_from).unwrap_or_default();
     let (fg, bg) = (app.session.tools.foreground, app.session.tools.background);
     open_on(app, layer, src, effects, [fg, bg], None)
+}
+
+pub fn open_dither(app: &mut PhotocraftApp) -> Result<(), String> {
+    let (layer, src, _) = crate::distort_ui::active_filter_target(app)?;
+    let last = app.session.journal.iter().rev().find(|(id, p)| id == "filter.ditherStudio" || (id == "filter.filterGallery" && p["ditherStudio"] == true));
+    let effects =
+        last.map(|(_, p)| effects_from(p)).filter(|effects| !effects.is_empty()).unwrap_or_else(|| vec![EffectLayer::new(GalleryFilter::PaletteDither)]);
+    let selection = app.session.active().and_then(|state| state.doc.selection.clone());
+    let colours = [app.session.tools.foreground, app.session.tools.background];
+    let recorded = last.map(|(_, p)| p.clone());
+    open_on(app, layer, src, effects, colours, None)?;
+    if let Some(d) = &mut app.distort.gallery {
+        d.studio = true;
+        d.selection = selection;
+    }
+    init_motion(app, recorded.as_ref());
+    Ok(())
 }
 
 /// Re-opens Filter Gallery smart filter `index` of smart object `layer` with its recorded stack,
@@ -340,7 +421,14 @@ pub fn open_smart_filter(app: &mut PhotocraftApp, layer: LayerId, index: usize) 
         .ok_or("the smart object's contents are unavailable (missing linked file?)")?;
     let fg = colour_param(&p, "foreground").unwrap_or(app.session.tools.foreground);
     let bg = colour_param(&p, "background").unwrap_or(app.session.tools.background);
-    open_on(app, layer, src, effects_from(&p), [fg, bg], Some(index))
+    open_on(app, layer, src, effects_from(&p), [fg, bg], Some(index))?;
+    if let Some(d) = &mut app.distort.gallery {
+        d.studio = p["ditherStudio"] == true;
+    }
+    if p["ditherStudio"] == true {
+        init_motion(app, Some(&p));
+    }
+    Ok(())
 }
 
 fn open_on(
@@ -374,10 +462,20 @@ fn open_on(
         layer_name,
         canvas,
         src,
+        selection: None,
         target,
         effects,
         selected: sel,
         open: open_cats,
+        studio: false,
+        before: false,
+        frozen_preview: None,
+        preview_only: false,
+        proof: None,
+        plate_settings: Default::default(),
+        svg_threshold: 50.0,
+        shape_import: 0,
+        status: String::new(),
         foreground: colours[0],
         background: colours[1],
         zoom: 0.0,
@@ -394,8 +492,55 @@ fn open_on(
         preview_ms: 0.0,
         smart_filter,
         history,
+        motion: Motion::default(),
+        frame: 0,
+        play: None,
+        play_clock: 0.0,
+        frames: Default::default(),
+        frames_base: 0,
+        video: None,
+        ffmpeg: None,
     });
     Ok(())
+}
+
+/// `video.ffmpeg.status` as a short label: "ffmpeg version 9.0.1-full_build-…" is "FFmpeg 9.0.1".
+#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+fn ffmpeg_label(status: &Value) -> String {
+    if status["found"] != true {
+        return "FFmpeg not found".into();
+    }
+    let version = status["version"].as_str().and_then(|v| v.split_whitespace().nth(2)).and_then(|v| v.split('-').next()).unwrap_or("");
+    format!("FFmpeg {version}").trim_end().to_string()
+}
+
+/// Dither Studio's motion state from a recorded stack, a video layer's frames and the timeline.
+fn init_motion(app: &mut PhotocraftApp, stack: Option<&Value>) {
+    #[cfg(not(target_arch = "wasm32"))]
+    let ffmpeg = app.session.execute("video.ffmpeg.status", json!({})).ok();
+    let Some(d) = app.distort.gallery.as_mut() else { return };
+    let Some(st) = app.session.active().filter(|st| st.doc.id == d.document) else { return };
+    let recorded = stack.filter(|p| p.get("motion").is_some());
+    if let Some(p) = recorded {
+        d.motion = Motion::from_stack(p);
+    }
+    if let Some(v) = st.doc.layer(d.layer).and_then(|l| l.video.as_ref()).filter(|v| !v.frames.is_empty()) {
+        if recorded.is_none() {
+            d.motion.duration = v.frames.len();
+            d.motion.loop_end = v.frames.len() - 1;
+            d.motion.fps = v.fps;
+        }
+        d.video = Some(v.frames.clone());
+    }
+    let frame = st.doc.timeline.as_ref().map_or(0, |t| t.current);
+    d.set_frame(frame);
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        d.ffmpeg = Some(match ffmpeg {
+            Some(r) => ffmpeg_label(&r),
+            None => ffmpeg_label(&Value::Null),
+        });
+    }
 }
 
 /// OK: runs `filter.filterGallery` with the stack (one history step).
@@ -450,6 +595,25 @@ pub fn control(app: &mut PhotocraftApp, ui: &Value) -> Result<Value, String> {
     }
     if let Some(Value::Object(m)) = ui.get("params") {
         d.cur().params.extend(m.clone());
+    }
+    // Motion: clock settings, the playhead and playback, as the Motion section sets them.
+    if let Some(m) = ui.get("motion").filter(|m| m.is_object()) {
+        let mut merged = d.motion.to_json();
+        if let (Some(into), Some(from)) = (merged.as_object_mut(), m.as_object()) {
+            into.extend(from.clone());
+        }
+        d.motion = Motion::from_stack(&json!({"motion": merged}));
+        let frame = d.frame;
+        d.set_frame(frame);
+    }
+    if let Some(f) = ui.get("frame").and_then(Value::as_u64) {
+        d.set_frame(usize::try_from(f).unwrap_or(usize::MAX));
+    }
+    match ui.get("play").and_then(Value::as_str) {
+        Some("quick") => d.play = Some(false),
+        Some("rendered") => d.play = Some(true),
+        Some("stop") => d.play = None,
+        _ => {}
     }
     d.history.settle(&d.effects, false);
     match ui.get("zoom") {
@@ -528,11 +692,33 @@ fn view(d: &mut GalleryDialog, area: ERect) -> (f32, Rect, u32) {
 /// with the view) until it is done; otherwise it renders inline (web, tests, inline sessions).
 fn update_preview(d: &mut GalleryDialog, ctx: &egui::Context, area: ERect, background: bool) -> Option<ERect> {
     let (zoom, vis, k) = view(d, area);
-    let params = d.params();
+    let mut params = d.frozen_preview.clone().unwrap_or_else(|| d.params());
+    if d.before {
+        params["effects"] = json!([]);
+    }
     let mut h = std::collections::hash_map::DefaultHasher::new();
     params.to_string().hash(&mut h);
     (vis.x0, vis.y0, vis.x1, vis.y1, k).hash(&mut h);
     let key = h.finish();
+    // Rendered frames stay valid while only the frame changes; other settings drop them.
+    if d.studio {
+        let mut base = params.clone();
+        if let Some(o) = base.as_object_mut() {
+            o.remove("frame");
+        }
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        base.to_string().hash(&mut h);
+        (vis.x0, vis.y0, vis.x1, vis.y1, k, d.video.is_some()).hash(&mut h);
+        let base = h.finish();
+        if base != d.frames_base {
+            d.frames.clear();
+            d.frames_base = base;
+        }
+        if let Some(tex) = d.frames.get(&key) {
+            d.tex = Some(tex.clone());
+            d.shown = Some((key, vis));
+        }
+    }
     let now = crate::gpu_canvas::now_ms();
     if d.latest.is_none_or(|(k0, _)| k0 != key) {
         d.latest = Some((key, now));
@@ -549,7 +735,7 @@ fn update_preview(d: &mut GalleryDialog, ctx: &egui::Context, area: ERect, backg
     }
     if wanted && !background {
         let t0 = crate::gpu_canvas::now_ms();
-        if let Some(out) = preview_pixels(&d.src, d.canvas, &params, vis, k, &Interrupt::NONE) {
+        if let Some(out) = preview_pixels(&d.src, d.canvas, &params, vis, k, d.selection.as_ref(), &Interrupt::NONE) {
             let img = image(&out, reduced(vis.width(), k), reduced(vis.height(), k));
             show_image(d, ctx, img, key, vis, crate::gpu_canvas::now_ms() - t0);
         }
@@ -565,9 +751,19 @@ fn reduced(n: u32, k: u32) -> usize {
 }
 
 fn show_image(d: &mut GalleryDialog, ctx: &egui::Context, img: egui::ColorImage, key: u64, vis: Rect, ms: f64) {
+    let sampling = if d.studio { egui::TextureOptions::NEAREST } else { egui::TextureOptions::LINEAR };
+    // Rendered playback keeps every frame; a kept frame's texture is never overwritten.
+    let keep = d.play == Some(true) && d.frames.len() < MAX_CACHED_FRAMES;
+    let shared = d.tex.as_ref().is_some_and(|t| d.frames.values().any(|f| f.id() == t.id()));
     match &mut d.tex {
-        Some(t) => t.set(img, egui::TextureOptions::LINEAR),
-        None => d.tex = Some(ctx.load_texture("gallery-preview", img, egui::TextureOptions::LINEAR)),
+        Some(t) if !keep && !shared => t.set(img, sampling),
+        _ => {
+            let tex = ctx.load_texture(format!("gallery-preview-{key}"), img, sampling);
+            if keep {
+                d.frames.insert(key, tex.clone());
+            }
+            d.tex = Some(tex);
+        }
     }
     d.preview_ms = ms;
     d.shown = Some((key, vis));
@@ -605,11 +801,11 @@ fn start_job(d: &mut GalleryDialog, ctx: &egui::Context, key: u64, vis: Rect, k:
     }
     let (tx, rx) = std::sync::mpsc::sync_channel(1);
     let ctl = photocraft_engine::jobs::JobCtx::new();
-    let (work, src, canvas, params, repaint) = (ctl.clone(), d.src.clone(), d.canvas, params.clone(), ctx.clone());
+    let (work, src, canvas, params, selection, repaint) = (ctl.clone(), d.src.clone(), d.canvas, params.clone(), d.selection.clone(), ctx.clone());
     let spawned = std::thread::Builder::new().name("gallery-preview".into()).spawn(move || {
         let run = || {
             let t0 = crate::gpu_canvas::now_ms();
-            let out = work.stage(0.0, 1.0, "", |ctl| preview_pixels(&src, canvas, &params, vis, k, ctl))?;
+            let out = work.stage(0.0, 1.0, "", |ctl| preview_pixels(&src, canvas, &params, vis, k, selection.as_ref(), ctl))?;
             let img = image(&out, reduced(vis.width(), k), reduced(vis.height(), k));
             Some((img, crate::gpu_canvas::now_ms() - t0))
         };
@@ -653,32 +849,58 @@ pub fn show(app: &mut PhotocraftApp, ctx: &egui::Context) {
     let screen = ctx.content_rect();
     let mut action: Option<&str> = None;
     let background = app.background_jobs;
+    let batch = app
+        .session
+        .jobs()
+        .into_iter()
+        .find(|job| matches!(job.command.as_str(), "file.dither.batch" | "file.dither.renderAnimation" | "layer.dither.bakeAnimation"));
     egui::Area::new(egui::Id::unique("gallery-dialog")).order(egui::Order::Foreground).fixed_pos(screen.min).show(ctx, |ui| {
         let Some(d) = app.distort.gallery.as_mut() else { return };
         d.history.settle(&d.effects, ctx.input(|i| i.pointer.any_down()));
         let (full, _) = ui.allocate_exact_size(screen.size(), Sense::hover());
         let painter = ui.painter().clone();
         painter.rect_filled(full, 0.0, t.chrome);
-        let title = ERect::from_min_size(full.min, vec2(full.width(), 30.0));
+        let title = ERect::from_min_size(full.min, vec2(full.width(), if d.studio { 56.0 } else { 30.0 }));
         painter.rect_filled(title, 0.0, t.dock);
         painter.line_segment([title.left_bottom(), title.right_bottom()], Stroke::new(1.0, t.separator));
         let pct = if d.zoom > 0.0 { format!("{:.0}%", d.zoom * 100.0) } else { tl!("Fit").into() };
         let name = d.effects.get(d.selected).map_or("", |e| tl!(e.filter.name()));
-        painter.text(title.center(), Align2::CENTER_CENTER, format!("{name} ({}, {pct})", d.layer_name), FontId::proportional(13.0), t.text);
+        if d.studio {
+            dither_ui::title(&painter, title, &t, &d.layer_name, d.canvas);
+        } else {
+            painter.text(title.center(), Align2::CENTER_CENTER, format!("{name} ({}, {pct})", d.layer_name), FontId::proportional(13.0), t.text);
+        }
         let body = ERect::from_min_max(pos2(full.left(), title.bottom()), full.max);
-        let right = ERect::from_min_size(pos2(body.right() - RIGHT_W, body.top()), vec2(RIGHT_W, body.height()));
-        let mid = ERect::from_min_size(pos2(right.left() - MID_W, body.top()), vec2(MID_W, body.height()));
+        let (mid_w, right_w) = if d.preview_only {
+            (0.0, 0.0)
+        } else if d.studio {
+            ((body.width() * 0.22).clamp(160.0, 232.0), (body.width() * 0.36).clamp(260.0, 322.0))
+        } else {
+            (MID_W, RIGHT_W)
+        };
+        let right = ERect::from_min_size(pos2(body.right() - right_w, body.top()), vec2(right_w, body.height()));
+        let mid = ERect::from_min_size(pos2(right.left() - mid_w, body.top()), vec2(mid_w, body.height()));
         let area = ERect::from_min_max(body.min, pos2(mid.left(), body.bottom() - 30.0));
         let zoom_bar = ERect::from_min_max(pos2(body.left(), area.bottom()), pos2(mid.left(), body.bottom()));
 
         // ---- Preview ----
         painter.rect_filled(area, 0.0, t.canvas);
-        let shown = update_preview(d, ctx, area, background);
         let clip = painter.with_clip_rect(area);
-        if let (Some(tex), Some(r)) = (&d.tex, shown) {
-            widgets::checker(&clip, r.intersect(area), 8.0);
-            clip.image(tex.id(), r, ERect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
-            clip.rect_stroke(r, 0.0, Stroke::new(1.0, t.separator), egui::StrokeKind::Outside);
+        let uv = ERect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
+        if let Some(proof) = &d.proof {
+            let size = proof.size_vec2();
+            let scale = (area.width() / size.x).min(area.height() / size.y).min(1.0);
+            clip.image(proof.id(), ERect::from_center_size(area.center(), size * scale), uv, Color32::WHITE);
+        } else {
+            if d.studio {
+                dither_ui::tick_playback(d, ctx);
+            }
+            let shown = update_preview(d, ctx, area, background);
+            if let (Some(tex), Some(r)) = (&d.tex, shown) {
+                widgets::checker(&clip, r.intersect(area), 8.0);
+                clip.image(tex.id(), r, uv, Color32::WHITE);
+                clip.rect_stroke(r, 0.0, Stroke::new(1.0, t.separator), egui::StrokeKind::Outside);
+            }
         }
         let resp = ui.interact(area, egui::Id::unique("gallery-preview"), Sense::drag());
         if resp.dragged() && d.zoom > 0.0 {
@@ -706,6 +928,14 @@ pub fn show(app: &mut PhotocraftApp, ctx: &egui::Context) {
         if widgets::dropdown(&mut zb, "gallery-zoom", tl!("Zoom"), &mut z, &opts, 110.0) {
             d.zoom = z;
         }
+        if d.studio {
+            widgets::checkbox(&mut zb, &mut d.before, "Original");
+            let label = if d.preview_only { "Show controls" } else { "Full preview" };
+            if zb.button(label).clicked() {
+                d.preview_only = !d.preview_only;
+                ctx.request_repaint();
+            }
+        }
         if let Some(p) = d.rendering() {
             // Like Photoshop's: a progress bar while the preview renders (the last one stays up).
             let (br, _) = zb.allocate_exact_size(vec2(90.0, 6.0), Sense::hover());
@@ -713,60 +943,83 @@ pub fn show(app: &mut PhotocraftApp, ctx: &egui::Context) {
         } else {
             zb.label(egui::RichText::new(format!("{} {:.0} ms", tl!("Preview"), d.preview_ms)).color(t.text_faint).size(11.0));
         }
+        if d.preview_only {
+            return;
+        }
 
         // ---- Category folders with thumbnails ----
         painter.rect_filled(mid, 0.0, t.dock);
         painter.line_segment([mid.left_top(), mid.left_bottom()], Stroke::new(1.0, t.separator));
-        update_thumbs(d, ctx, 6);
         let mut mu = ui.new_child(egui::UiBuilder::new().max_rect(mid.shrink2(vec2(8.0, 8.0))));
-        egui::ScrollArea::vertical().id_salt("gallery-tree").show(&mut mu, |ui| {
-            for (ci, cat) in GALLERY_CATEGORIES.iter().enumerate() {
-                let icon = if d.open[ci] { "folder-open" } else { "folder" };
-                let r = ui.horizontal(|ui| {
-                    let (ir, _) = ui.allocate_exact_size(vec2(16.0, 16.0), Sense::hover());
-                    crate::icons::paint(ui, ir, icon, 14.0, t.icon);
-                    ui.add(egui::Label::new(egui::RichText::new(tl!(*cat)).color(t.text)).selectable(false).sense(Sense::click()))
-                        .on_hover_cursor(egui::CursorIcon::PointingHand)
-                });
-                if r.inner.clicked() {
-                    d.open[ci] = !d.open[ci];
-                }
-                if !d.open[ci] {
-                    continue;
-                }
-                let members: Vec<(usize, GalleryFilter)> = GalleryFilter::ALL.iter().copied().enumerate().filter(|(_, f)| f.category() == *cat).collect();
-                egui::Grid::new(format!("gallery-cat-{ci}")).spacing([6.0, 6.0]).show(ui, |ui| {
-                    for (n, (i, f)) in members.iter().enumerate() {
-                        let selected = d.effects.get(d.selected).is_some_and(|e| e.filter == *f);
-                        let cell = ui.vertical(|ui| {
-                            let (r, resp) = ui.allocate_exact_size(vec2(THUMB[0] as f32, THUMB[1] as f32), Sense::click());
-                            match &d.thumbs[*i] {
-                                Some(tex) => {
-                                    ui.painter().image(tex.id(), r, ERect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
-                                }
-                                None => {
-                                    ui.painter().rect_filled(r, 2.0, t.field);
-                                }
-                            }
-                            let stroke = if selected { Stroke::new(2.0, t.accent) } else { Stroke::new(1.0, t.separator) };
-                            ui.painter().rect_stroke(r, 0.0, stroke, egui::StrokeKind::Outside);
-                            ui.add_sized(
-                                [THUMB[0] as f32, 14.0],
-                                egui::Label::new(egui::RichText::new(tl!(f.name())).size(10.5).color(if selected { t.text } else { t.text_dim })).truncate(),
-                            );
-                            resp
-                        });
-                        if cell.inner.clicked() {
-                            d.set_filter(*f);
-                        }
-                        if n % 3 == 2 {
-                            ui.end_row();
-                        }
+        if d.studio {
+            egui::ScrollArea::vertical().id_salt("dither-library").show(&mut mu, |ui| {
+                if let Some(job) = &batch {
+                    ui.label(&job.label);
+                    ui.add(egui::ProgressBar::new(job.progress).show_percentage()).on_hover_text(&job.message);
+                    if ui.button("Cancel").clicked() {
+                        action = Some("cancelBatch");
                     }
-                });
-                ui.add_space(4.0);
-            }
-        });
+                }
+                if let Some(selected) = dither_ui::workflow(ui, d) {
+                    action = Some(selected);
+                }
+                if let Some(selected) = dither_ui::motion(ui, d, &t) {
+                    action = Some(selected);
+                }
+                dither_ui::library(ui, d, &t);
+            });
+        } else {
+            update_thumbs(d, ctx, 6);
+            egui::ScrollArea::vertical().id_salt("gallery-tree").show(&mut mu, |ui| {
+                for (ci, cat) in GALLERY_CATEGORIES.iter().enumerate() {
+                    let icon = if d.open[ci] { "folder-open" } else { "folder" };
+                    let r = ui.horizontal(|ui| {
+                        let (ir, _) = ui.allocate_exact_size(vec2(16.0, 16.0), Sense::hover());
+                        crate::icons::paint(ui, ir, icon, 14.0, t.icon);
+                        ui.add(egui::Label::new(egui::RichText::new(tl!(*cat)).color(t.text)).selectable(false).sense(Sense::click()))
+                            .on_hover_cursor(egui::CursorIcon::PointingHand)
+                    });
+                    if r.inner.clicked() {
+                        d.open[ci] = !d.open[ci];
+                    }
+                    if !d.open[ci] {
+                        continue;
+                    }
+                    let members: Vec<(usize, GalleryFilter)> = GalleryFilter::ALL.iter().copied().enumerate().filter(|(_, f)| f.category() == *cat).collect();
+                    egui::Grid::new(format!("gallery-cat-{ci}")).spacing([6.0, 6.0]).show(ui, |ui| {
+                        for (n, (i, f)) in members.iter().enumerate() {
+                            let selected = d.effects.get(d.selected).is_some_and(|e| e.filter == *f);
+                            let cell = ui.vertical(|ui| {
+                                let (r, resp) = ui.allocate_exact_size(vec2(THUMB[0] as f32, THUMB[1] as f32), Sense::click());
+                                match &d.thumbs[*i] {
+                                    Some(tex) => {
+                                        ui.painter().image(tex.id(), r, ERect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
+                                    }
+                                    None => {
+                                        ui.painter().rect_filled(r, 2.0, t.field);
+                                    }
+                                }
+                                let stroke = if selected { Stroke::new(2.0, t.accent) } else { Stroke::new(1.0, t.separator) };
+                                ui.painter().rect_stroke(r, 0.0, stroke, egui::StrokeKind::Outside);
+                                ui.add_sized(
+                                    [THUMB[0] as f32, 14.0],
+                                    egui::Label::new(egui::RichText::new(tl!(f.name())).size(10.5).color(if selected { t.text } else { t.text_dim }))
+                                        .truncate(),
+                                );
+                                resp
+                            });
+                            if cell.inner.clicked() {
+                                d.set_filter(*f);
+                            }
+                            if n % 3 == 2 {
+                                ui.end_row();
+                            }
+                        }
+                    });
+                    ui.add_space(4.0);
+                }
+            });
+        }
 
         // ---- Right: buttons, filter settings, effect layers ----
         painter.rect_filled(right, 0.0, t.dock);
@@ -778,8 +1031,8 @@ pub fn show(app: &mut PhotocraftApp, ctx: &egui::Context) {
             if let Some(role) = widgets::dialog_buttons(
                 ui,
                 &[
-                    widgets::DialogButton::new(widgets::ButtonRole::Default, tl!("OK"), 120.0),
-                    widgets::DialogButton::new(widgets::ButtonRole::Cancel, tl!("Cancel"), 120.0),
+                    widgets::DialogButton::new(widgets::ButtonRole::Default, if d.studio { "Apply stack" } else { tl!("OK") }, 106.0),
+                    widgets::DialogButton::new(widgets::ButtonRole::Cancel, tl!("Cancel"), 106.0),
                 ],
             ) {
                 action = Some(if role == widgets::ButtonRole::Default { "ok" } else { "cancel" });
@@ -787,23 +1040,42 @@ pub fn show(app: &mut PhotocraftApp, ctx: &egui::Context) {
         });
         ru.add_space(4.0);
         let mut cur = d.effects[d.selected].filter;
-        let names: Vec<(GalleryFilter, &str)> = GalleryFilter::ALL.iter().map(|f| (*f, f.name())).collect();
+        let names: Vec<(GalleryFilter, &str)> =
+            GalleryFilter::ALL.iter().filter(|f| !d.studio || dither_ui::in_library(**f) || **f == cur).map(|f| (*f, f.name())).collect();
         if widgets::dropdown(&mut ru, "gallery-filter", tl!("Filter"), &mut cur, &names, inner.width() - 8.0) {
             d.set_filter(cur);
         }
         widgets::hairline(&mut ru);
-        let list_h = 190.0;
+        let list_h = if d.studio { 162.0 } else { 190.0 };
         let params_h = (inner.height() - 110.0 - list_h).max(80.0);
         egui::ScrollArea::vertical().id_salt("gallery-params").max_height(params_h).show(&mut ru, |ui| {
             let sel = d.selected;
             let e = &mut d.effects[sel];
             for p in parse_spec(e.filter.params_doc()) {
+                if p.key == "hiveSpacing" && e.params.get("algorithm").and_then(Value::as_str) != Some("honeycomb") {
+                    continue;
+                }
                 let label = crate::filter_dialog::label(&p.key);
                 match p.kind {
                     Kind::Range { min, max, default } => {
-                        let mut v = e.params.get(&p.key).and_then(Value::as_f64).unwrap_or(default as f64) as f32;
+                        // A keyed setting shows its value at the playhead; moving it sets a key there.
+                        let track = if d.studio { e.params.get("keyframes").and_then(|k| k.get(&p.key)).cloned() } else { None };
+                        let local = d.motion.local(d.frame);
+                        let keyed = track.as_ref().and_then(|t| dither_motion::sample_keys(t, local)).and_then(|v| v.as_f64());
+                        let mut v = keyed.or_else(|| e.params.get(&p.key).and_then(Value::as_f64)).unwrap_or(default as f64) as f32;
+                        let before = v;
+                        let label = if track.is_some() { format!("{label} (keyed)") } else { label };
                         widgets::slider_row(ui, &label, &mut v, min..=max, "", None);
-                        e.params.insert(p.key, json!(v.round()));
+                        if d.studio && p.key == "hue" {
+                            dither_ui::hue_menu(ui, &mut v);
+                        }
+                        if track.is_some() {
+                            if v != before {
+                                dither_motion::set_key(&mut e.params, &p.key, local, json!(v.round()), None);
+                            }
+                        } else {
+                            e.params.insert(p.key, json!(v.round()));
+                        }
                     }
                     Kind::Choice { options, default } => {
                         let initial = default.as_deref().or_else(|| options.first().map(String::as_str)).unwrap_or("");
@@ -833,8 +1105,38 @@ pub fn show(app: &mut PhotocraftApp, ctx: &egui::Context) {
                         ui.horizontal(|ui| {
                             ui.label(egui::RichText::new(tl!("Glow Color")).color(t.text_dim));
                             crate::widgets::color_edit_button_rgb(ui, &mut rgb, &crate::color_picker_ui::title_for(tl!("Glow Color")));
+                            let mut c8 = rgb.map(|v| (v.clamp(0.0, 1.0) * 255.0).round() as u8);
+                            if dither_ui::swatch_menu(ui, &mut c8) {
+                                rgb = c8.map(|v| f32::from(v) / 255.0);
+                            }
                         });
                         e.params.insert("glowColor".into(), json!([rgb[0], rgb[1], rgb[2], 1.0]));
+                    }
+                    Kind::Json if p.key == "bend" && d.studio => dither_ui::bend_editor(ui, &mut e.params, &t),
+                    Kind::Json if p.key == "palette" => {
+                        let optional = !matches!(e.filter, GalleryFilter::PaletteDither | GalleryFilter::CharacterScreen);
+                        if dither_ui::palette(ui, &mut e.params, &t, optional) {
+                            action = Some("samplePalette");
+                        }
+                    }
+                    Kind::Json if p.key == "bands" && d.studio => {
+                        if let Some(index) = dither_ui::shape_controls(ui, &mut e.params) {
+                            d.shape_import = index;
+                            action = Some("importShape");
+                        }
+                    }
+                    Kind::Json if p.key == "characters" && d.studio => {
+                        if dither_ui::character_controls(ui, &mut e.params) {
+                            action = Some("exportCharacters");
+                        }
+                    }
+                    Kind::Json
+                        if d.studio
+                            && matches!(e.filter, GalleryFilter::ShapeScreen | GalleryFilter::CharacterScreen | GalleryFilter::CharacterGlow)
+                            && matches!(p.key.as_str(), "foreground" | "background") =>
+                    {
+                        let fallback = if p.key == "foreground" { d.foreground } else { d.background };
+                        dither_ui::ink_color(ui, &mut e.params, &p.key, fallback);
                     }
                     _ => {}
                 }
@@ -848,7 +1150,10 @@ pub fn show(app: &mut PhotocraftApp, ctx: &egui::Context) {
         let lr = ERect::from_min_max(pos2(inner.left(), list_top), inner.max);
         let mut lu = ui.new_child(egui::UiBuilder::new().max_rect(lr));
         widgets::hairline(&mut lu);
-        egui::ScrollArea::vertical().id_salt("gallery-layers").max_height(list_h - 44.0).show(&mut lu, |ui| {
+        if d.studio {
+            lu.label(egui::RichText::new("EFFECT STACK  ·  BOTTOM FIRST").color(t.text_dim).size(10.0));
+        }
+        egui::ScrollArea::vertical().id_salt("gallery-layers").max_height(list_h - if d.studio { 64.0 } else { 44.0 }).show(&mut lu, |ui| {
             let mut toggle = None;
             for i in (0..d.effects.len()).rev() {
                 let sel = i == d.selected;
@@ -861,7 +1166,7 @@ pub fn show(app: &mut PhotocraftApp, ctx: &egui::Context) {
                 ui.painter().text(
                     row.left_center() + vec2(28.0, 0.0),
                     Align2::LEFT_CENTER,
-                    tl!(d.effects[i].filter.name()),
+                    if d.studio { dither_ui::effect_name(&d.effects[i]) } else { tl!(d.effects[i].filter.name()) },
                     FontId::proportional(12.5),
                     if d.effects[i].visible { t.text } else { t.text_faint },
                 );
@@ -898,9 +1203,24 @@ pub fn show(app: &mut PhotocraftApp, ctx: &egui::Context) {
     });
     match action {
         Some("ok") => {
-            let _ = commit(app);
+            if let Err(error) = commit(app) {
+                crate::notices::post(app, "Could not apply the effect stack", vec![error], true, None);
+            }
         }
         Some("cancel") => app.distort.gallery = None,
+        Some("cancelBatch") => {
+            if let Some(job) = batch {
+                crate::jobs_ui::cancel(app, job.id);
+            }
+        }
+        Some(action) => {
+            if let Err(error) = dither_ui::perform(app, ctx, action)
+                && error != crate::file_dialog::CANCELLED
+                && let Some(dialog) = app.distort.gallery.as_mut()
+            {
+                dialog.status = error;
+            }
+        }
         _ => {}
     }
 }
