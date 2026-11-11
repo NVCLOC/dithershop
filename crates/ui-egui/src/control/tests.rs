@@ -2189,6 +2189,21 @@ fn ui_pointer_rejects_bad_params_before_acting() {
 }
 
 #[test]
+fn ui_scroll_queues_a_wheel_and_rejects_bad_params() {
+    let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), crate::Services::default());
+    let ctx = egui::Context::default();
+    let (req, _rx) = ControlRequest::new("ui.scroll", json!({"x": 100, "y": 200, "dy": -240}));
+    assert!(matches!(handle(&mut app, &ctx, &req), Outcome::AfterInput), "a scroll replies after its input runs");
+    assert!(app.synthetic.iter().any(|e| matches!(e, egui::Event::MouseWheel { delta, .. } if delta.y == -240.0)));
+    app.synthetic.clear();
+    for bad in [json!({"x": 1, "y": 1, "dz": 3}), json!({"x": 1, "y": 1, "dy": 1e9}), json!({"x": "a", "y": 1}), json!({"x": 1, "y": 1, "dy": "down"})] {
+        let r = call(&mut app, &ctx, "ui.scroll", bad.clone());
+        assert_eq!(r["ok"], false, "{bad}");
+        assert!(app.synthetic.is_empty(), "nothing queued for {bad}");
+    }
+}
+
+#[test]
 fn ui_click_and_move_reject_bad_params_before_queueing_input() {
     let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), crate::Services::default());
     let ctx = egui::Context::default();

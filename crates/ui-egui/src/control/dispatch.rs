@@ -1165,6 +1165,7 @@ fn input_methods(app: &mut PhotocraftApp, ctx: &egui::Context, req: &ControlRequ
     Some(match req.method.as_str() {
         "ui.pointer" => pointer(app, ctx, p),
         "ui.click" | "ui.move" => click(app, ctx, p, req.method == "ui.click"),
+        "ui.scroll" => scroll(app, ctx, p),
         "ui.key" => key(app, ctx, p),
         "ui.type" => {
             let Some(text) = str_param(p, "text") else { return Some(err("missing `text`")) };
@@ -1204,6 +1205,39 @@ fn click(app: &mut PhotocraftApp, ctx: &egui::Context, p: &Value, click: bool) -
         app.synthetic.push(egui::Event::PointerButton { pos, button, pressed: true, modifiers: Default::default() });
         app.synthetic.push(egui::Event::PointerButton { pos, button, pressed: false, modifiers: Default::default() });
     }
+    ctx.request_repaint();
+    Outcome::AfterInput
+}
+
+/// Largest scroll a single `ui.scroll` sends, in points.
+const MAX_SCROLL: f64 = 100_000.0;
+
+/// `ui.scroll {x, y, dx?, dy?}`: a mouse-wheel scroll of (dx, dy) points with the pointer at
+/// (x, y); negative `dy` scrolls the content up (the view moves down), as a wheel turned toward
+/// you does. Reaches what a scroll area holds below its fold.
+fn scroll(app: &mut PhotocraftApp, ctx: &egui::Context, p: &Value) -> Outcome {
+    let parsed = (|| -> std::result::Result<_, String> {
+        let p = input_object(p, None, &["x", "y", "dx", "dy"])?;
+        let range = Some((-MAX_SCREEN_POINT, MAX_SCREEN_POINT));
+        let x = input_number(&p, "x", "x", range)?.unwrap_or(0.0) as f32;
+        let y = input_number(&p, "y", "y", range)?.unwrap_or(0.0) as f32;
+        let amount = Some((-MAX_SCROLL, MAX_SCROLL));
+        let dx = input_number(&p, "dx", "dx", amount)?.unwrap_or(0.0) as f32;
+        let dy = input_number(&p, "dy", "dy", amount)?.unwrap_or(0.0) as f32;
+        Ok((egui::pos2(x, y), egui::vec2(dx, dy)))
+    })();
+    let (pos, delta) = match parsed {
+        Ok(parsed) => parsed,
+        Err(e) => return err(e),
+    };
+    app.synthetic.push(egui::Event::PointerMoved(pos));
+    app.synthetic.push(egui::Event::MouseWheel {
+        source: egui::MouseWheelSource::Unknown,
+        unit: egui::MouseWheelUnit::Point,
+        delta,
+        phase: egui::TouchPhase::Move,
+        modifiers: Default::default(),
+    });
     ctx.request_repaint();
     Outcome::AfterInput
 }
