@@ -29,8 +29,8 @@ fn main() -> std::io::Result<()> {
         .set("FileDescription", "PhotoCraft command-line interface")
         .set("CompanyName", "Learning Machines LLC")
         .set("LegalCopyright", "Copyright (c) the PhotoCraft authors. MIT OR Apache-2.0.")
-        .set("OriginalFilename", "photocraft-cli.exe")
-        .set("InternalName", "photocraft-cli");
+        .set("OriginalFilename", "dithershop-cli.exe")
+        .set("InternalName", "dithershop-cli");
     if let Err(err) = res.compile() {
         if std::env::var_os("PHOTOCRAFT_REQUIRE_WINRES").is_some() {
             return Err(std::io::Error::other(format!(
