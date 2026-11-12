@@ -5556,7 +5556,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "arboard",
  "async-io",
@@ -5611,7 +5611,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-affinity"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "crc32fast",
  "flate2",
@@ -5621,7 +5621,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-algo"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "criterion",
  "photocraft-color",
@@ -5636,7 +5636,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-automation"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "base64 0.23.1",
  "cap-std",
@@ -5667,7 +5667,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-cli"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "clap",
  "clap_complete",
@@ -5693,7 +5693,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-cms"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "moxcms",
  "rayon",
@@ -5701,7 +5701,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-codecs"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "craft-jpeg",
  "exr",
@@ -5725,7 +5725,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-color"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "photocraft-cms",
  "serde",
@@ -5733,7 +5733,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-compose"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "criterion",
  "photocraft-cms",
@@ -5749,7 +5749,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-doc"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "photocraft-color",
  "photocraft-geom",
@@ -5760,7 +5760,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-engine"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "base64 0.22.1",
  "blake3",
@@ -5806,7 +5806,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-format"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "blake3",
  "craft-pcraft-format",
@@ -5830,14 +5830,14 @@ dependencies = [
 
 [[package]]
 name = "photocraft-geom"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "photocraft-gpu"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "bytemuck",
  "half",
@@ -5858,14 +5858,14 @@ dependencies = [
 
 [[package]]
 name = "photocraft-heif"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "heic-rs",
 ]
 
 [[package]]
 name = "photocraft-io"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "blake3",
  "craft-docpath",
@@ -5905,18 +5905,18 @@ dependencies = [
 
 [[package]]
 name = "photocraft-ipp"
-version = "1.1.0"
+version = "1.2.0"
 
 [[package]]
 name = "photocraft-ops"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "photocraft-doc",
 ]
 
 [[package]]
 name = "photocraft-paint"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "photocraft-cms",
  "photocraft-color",
@@ -5930,7 +5930,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-plugins"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "photocraft-color",
  "photocraft-geom",
@@ -5946,7 +5946,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-psd"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "encoding_rs",
  "flate2",
@@ -5958,7 +5958,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-raster"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "crc32fast",
  "lz4_flex",
@@ -5974,7 +5974,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-raw"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "flate2",
  "image",
@@ -5989,7 +5989,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-tablet"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "block2 0.6.2",
  "log",
@@ -6004,7 +6004,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-testkit"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "memory-stats",
  "serde_json",
@@ -6012,7 +6012,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-text"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "flate2",
  "parley",
@@ -6027,7 +6027,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-ui-egui"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "base64 0.23.1",
  "chrono",
@@ -6075,7 +6075,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-vector"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "photocraft-color",
  "photocraft-doc",
@@ -6086,7 +6086,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-web"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "eframe",
  "egui",
@@ -6109,7 +6109,7 @@ dependencies = [
 
 [[package]]
 name = "photocraft-web-boot"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "flate2",
  "js-sys",
@@ -10260,7 +10260,7 @@ checksum = "ec7a2a501ed189703dba8b08142f057e887dfc4b2cc4db2d343ac6376ba3e0b9"
 
 [[package]]
 name = "xtask"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "chrono",
  "serde",

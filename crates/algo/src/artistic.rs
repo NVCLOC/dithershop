@@ -98,8 +98,8 @@ gallery! {
     DetailBoost = "detailBoost", "Detail Boost", "Dither", r#"{"radius":1..24=4,"strength":0..200=80}"#;
     InkBleed = "inkBleed", "Ink Bleed", "Dither", r#"{"threshold":0..100=48,"radius":1..24=4,"strength":0..100=75}"#;
     SignalTear = "signalTear", "Signal Tear", "Dither", r#"{"spacing":1..64=8,"distance":0..64=12,"strength":0..100=100,"seed":0..65535=1}"#;
-    ShapeScreen = "shapeScreen", "Shape Screen", "Dither", r#"{"cellSize":4..64=12,"seed":0..65535=1,"reveal":0..100=100,"revealOrder":"random|rows|center","transparentBackground":bool,"bands":json,"background":json}"#;
-    CharacterScreen = "characterScreen", "Character Screen", "Dither", r#"{"cellSize":4..64=12,"depth":2..128=128,"offset":-128..128=0,"reveal":0..100=100,"revealOrder":"random|rows|center","useSourceColor":bool,"transparentBackground":bool,"characters":json,"foreground":json,"background":json,"palette":json}"#;
+    ShapeScreen = "shapeScreen", "Shape Screen", "Dither", r#"{"cellSize":4..64=12,"seed":0..65535=1,"reveal":0..100=100,"revealOrder":"random|rows|center","invert":bool,"transparentBackground":bool,"bands":json,"background":json}"#;
+    CharacterScreen = "characterScreen", "Character Screen", "Dither", r#"{"cellSize":4..64=12,"depth":2..128=128,"offset":-128..128=0,"reveal":0..100=100,"revealOrder":"random|rows|center","invert":bool,"useSourceColor":bool,"transparentBackground":bool,"characters":json,"foreground":json,"background":json,"palette":json}"#;
     CharacterGlow = "characterGlow", "Character Glow", "Dither", r#"{"radius":1..24=4,"strength":0..200=85,"foreground":json}"#;
     Glow = "glow", "Glow", "Dither", r#"{"threshold":0..100=35,"radius":1..160=18,"strength":0..800=120,"octaves":1..3=3,"tint":0..100=0,"hue":0..360=215,"blend":"screen|add"}"#;
     LightOrbs = "lightOrbs", "Light Orbs", "Dither", r#"{"density":0..100=45,"spacing":16..400=60,"size":1..80=7,"variation":0..100=60,"glow":0..200=110,"spread":1..8=4,"threshold":0..100=35,"tint":0..100=70,"hue":0..360=215,"seed":0..65535=1}"#;

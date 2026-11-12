@@ -110,3 +110,16 @@ The motion acceptance run covered keyed and eased interpolation, loop wrapping, 
 - Public dithering projects expose the same basic engineering choices of matrix screens, error diffusion, palette distance, and output cell size. The Dithershop implementation uses PhotoCraft’s existing Bayer threshold and adaptive palette builder, with its own cell sampling and effect stages. [Ditherto algorithm reference](https://github.com/vexlin/ditherto) · [Image Dither implementation reference](https://github.com/AljoschaMeyer/image-dither)
 
 The public material describes controls and results. It leaves the exact proprietary filters, tuning curves, and file encodings unspecified. The catalog entries marked as original equivalents use independent implementations.
+
+## Building a release
+
+Build the Windows binaries with `packaging\windows\build-release.ps1` (add
+`-Toolchain +stable-x86_64-pc-windows-gnu` for the GNU toolchain). It maps your home folder and the
+checkout out of the embedded source paths, so no user name ends up in a released binary, and
+refuses to finish if one still does. Then `packaging\windows\msi\build-msi.ps1 -Version <x.y.z>`
+builds the installer from `dist\`.
+
+**Update checks.** Help › Check for Updates is hidden until a release repository is set. Pass
+`-UpdateRepo owner/name` to the build script (or set `DITHERSHOP_UPDATE_REPO`), or put `owner/name`
+in `update-repo.txt` in Dithershop's settings folder. The repository's releases must be public: the
+check is anonymous and only opens the release page, it never installs anything.

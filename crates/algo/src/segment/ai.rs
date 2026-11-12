@@ -128,6 +128,149 @@ pub fn object_select(model: &dyn SubjectModel, sampler: &dyn Sampler, canvas: Re
     cut(sampler, window, step, &img, trimap, ctl)
 }
 
+/// The model's foreground probability over a canvas at a working resolution, computed once and
+/// reused for every object picked from it (hover, click, Select Objects).
+#[derive(Clone, Debug)]
+pub struct ProbMap {
+    pub canvas: Rect,
+    pub step: usize,
+    pub w: usize,
+    pub h: usize,
+    pub p: Vec<f32>,
+    /// Connected salient regions (`p >= 0.5`): label per working pixel (0 = none) and, per
+    /// label, its pixel count.
+    labels: Vec<u32>,
+    sizes: Vec<usize>,
+}
+
+/// One salient object of a [`ProbMap`], as [`objects`] lists them.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ObjectInfo {
+    /// Its label in the map.
+    pub label: u32,
+    /// Document-space bounds.
+    pub bounds: Rect,
+    /// Share of the canvas it covers, `0..=1`.
+    pub area: f32,
+    /// Mean model confidence over it, `0..=1`.
+    pub confidence: f32,
+}
+
+/// The probability map of `canvas`, or `None` when the model cannot run.
+pub fn prob_map(model: &dyn SubjectModel, sampler: &dyn Sampler, canvas: Rect) -> Option<ProbMap> {
+    if canvas.width() < 4 || canvas.height() < 4 {
+        return None;
+    }
+    let step = super::scale_for(canvas, WORK_PX);
+    let (w, h) = ((canvas.width() as usize).div_ceil(step), (canvas.height() as usize).div_ceil(step));
+    let p = probability(model, sampler, canvas, w, h)?;
+    let on: Vec<bool> = p.iter().map(|v| *v >= 0.5).collect();
+    let (labels, sizes) = super::components(&on, w, h);
+    Some(ProbMap { canvas, step, w, h, p, labels, sizes })
+}
+
+/// The salient objects of `map`, largest first, leaving out specks under 1% of the largest.
+pub fn objects(map: &ProbMap) -> Vec<ObjectInfo> {
+    let largest = map.sizes.iter().skip(1).copied().max().unwrap_or(0);
+    if largest == 0 {
+        return Vec::new();
+    }
+    let n = map.sizes.len();
+    let (mut x0, mut y0, mut x1, mut y1) = (vec![usize::MAX; n], vec![usize::MAX; n], vec![0usize; n], vec![0usize; n]);
+    let mut sum = vec![0.0f32; n];
+    for (i, l) in map.labels.iter().enumerate() {
+        let l = *l as usize;
+        if l == 0 || l >= n {
+            continue;
+        }
+        let (x, y) = (i % map.w, i / map.w);
+        x0[l] = x0[l].min(x);
+        y0[l] = y0[l].min(y);
+        x1[l] = x1[l].max(x + 1);
+        y1[l] = y1[l].max(y + 1);
+        sum[l] += map.p.get(i).copied().unwrap_or(0.0);
+    }
+    let total = (map.w * map.h).max(1) as f32;
+    let s = map.step as i32;
+    let mut out: Vec<ObjectInfo> = (1..n)
+        .filter(|l| map.sizes[*l] * 100 >= largest && x0[*l] != usize::MAX)
+        .map(|l| {
+            let c = map.canvas;
+            let bounds = Rect::new(c.x0 + x0[l] as i32 * s, c.y0 + y0[l] as i32 * s, (c.x0 + x1[l] as i32 * s).min(c.x1), (c.y0 + y1[l] as i32 * s).min(c.y1));
+            ObjectInfo { label: l as u32, bounds, area: map.sizes[l] as f32 / total, confidence: sum[l] / map.sizes[l].max(1) as f32 }
+        })
+        .collect();
+    out.sort_by(|a, b| b.area.total_cmp(&a.area));
+    out
+}
+
+/// The salient object of `map` under document point `(x, y)`; `Ok(None)` when the point is not
+/// on one (the caller then falls back to the colour-based finder).
+pub fn object_at(map: &ProbMap, sampler: &dyn Sampler, x: f32, y: f32, ctl: &Interrupt) -> Result<Option<Region>, Cancelled> {
+    if !x.is_finite() || !y.is_finite() {
+        return Ok(None);
+    }
+    let (px, py) = (x.floor() as i32, y.floor() as i32);
+    if !map.canvas.contains(px, py) {
+        return Ok(None);
+    }
+    let (sx, sy) = (((px - map.canvas.x0) as usize) / map.step, ((py - map.canvas.y0) as usize) / map.step);
+    let label = map.labels.get(sy * map.w + sx).copied().unwrap_or(0);
+    if label == 0 {
+        return Ok(None);
+    }
+    object_by_label(map, sampler, label, ctl)
+}
+
+/// One salient object of `map` (a label from [`objects`]), cut out at full resolution.
+pub fn object_by_label(map: &ProbMap, sampler: &dyn Sampler, label: u32, ctl: &Interrupt) -> Result<Option<Region>, Cancelled> {
+    let (w, h) = (map.w, map.h);
+    let comp: Vec<bool> = map.labels.iter().map(|l| *l == label && label != 0).collect();
+    if !comp.iter().any(|v| *v) {
+        return Ok(None);
+    }
+    // The object's box, grown so the colour cut can settle its edge.
+    let (mut x0, mut y0, mut x1, mut y1) = (w, h, 0usize, 0usize);
+    for (i, on) in comp.iter().enumerate() {
+        if *on {
+            let (x, y) = (i % w, i / w);
+            (x0, y0, x1, y1) = (x0.min(x), y0.min(y), x1.max(x + 1), y1.max(y + 1));
+        }
+    }
+    let pad = ((x1 - x0).max(y1 - y0) / 8).max(2);
+    let (bx0, by0, bx1, by1) = (x0.saturating_sub(pad), y0.saturating_sub(pad), (x1 + pad).min(w), (y1 + pad).min(h));
+    let img = sampler.rgb_scaled(map.canvas, map.step);
+    if img.w != w || img.h != h {
+        return Ok(None);
+    }
+    ctl.check()?;
+    let mut trimap: Vec<u8> = (0..w * h)
+        .map(|i| {
+            let (x, y) = (i % w, i / w);
+            let p = map.p.get(i).copied().unwrap_or(0.0);
+            if comp[i] {
+                if p >= SURE_FG { FG } else { PR_FG }
+            } else if (bx0..bx1).contains(&x) && (by0..by1).contains(&y) && map.labels.get(i).copied().unwrap_or(0) == 0 {
+                if p <= SURE_BG { BG } else { PR_BG }
+            } else {
+                // Outside the box, and other objects: background.
+                BG
+            }
+        })
+        .collect();
+    let models = grabcut::grabcut_with(&img, &mut trimap, 3, ctl)?;
+    let low: Vec<bool> = trimap.iter().map(|t| *t == FG || *t == PR_FG).collect();
+    let low = super::keep_seeded(&low, &comp, w, h);
+    if !low.iter().any(|v| *v) {
+        return Ok(None);
+    }
+    let low = match &models {
+        Some((fg, bg)) => super::fill_holes_by_model(&low, &img, fg, bg, 0.002, 0.05),
+        None => low,
+    };
+    super::finish_region_with(sampler, map.canvas, map.step, &low, w, h, models.as_ref().map(|(f, b)| (f, b)), ctl)
+}
+
 fn trimap_label(p: f32) -> u8 {
     if p >= SURE_FG {
         FG
@@ -227,6 +370,49 @@ mod tests {
         let smp = ImageSampler { img: &img, origin: (0, 0) };
         assert!(select_subject(&Broken, &smp, Rect::new(0, 0, 200, 160), &Interrupt::NONE).unwrap().is_none());
         assert!(select_subject(&Square, &smp, Rect::new(0, 0, 2, 2), &Interrupt::NONE).unwrap().is_none());
+    }
+
+    /// Two subjects: a big square on the left, a small one on the right.
+    struct Two;
+    impl SubjectModel for Two {
+        fn input_px(&self) -> usize {
+            64 * 64
+        }
+        fn predict(&self, img: &RgbImage) -> Option<Vec<f32>> {
+            Some(
+                (0..img.w * img.h)
+                    .map(|i| {
+                        let (x, y) = ((i % img.w) as f32 / img.w as f32, (i / img.w) as f32 / img.h as f32);
+                        let big = (0.1..0.45).contains(&x) && (0.2..0.8).contains(&y);
+                        let small = (0.65..0.85).contains(&x) && (0.4..0.6).contains(&y);
+                        if big || small { 1.0 } else { 0.0 }
+                    })
+                    .collect(),
+            )
+        }
+    }
+
+    #[test]
+    fn objects_are_listed_and_picked_one_at_a_time() {
+        let img = RgbImage::from_fn(200, 160, |x, y| {
+            let big = (20..90).contains(&x) && (32..128).contains(&y);
+            let small = (130..170).contains(&x) && (64..96).contains(&y);
+            if big || small { [0.6, 0.3, 0.3] } else { [0.5, 0.5, 0.5] }
+        });
+        let smp = ImageSampler { img: &img, origin: (0, 0) };
+        let map = prob_map(&Two, &smp, Rect::new(0, 0, 200, 160)).expect("a map");
+        let list = objects(&map);
+        assert_eq!(list.len(), 2, "{list:?}");
+        assert!(list[0].area > list[1].area, "largest first");
+        assert!(list[1].bounds.x0 >= 120, "{:?}", list[1].bounds);
+        let small = object_by_label(&map, &smp, list[1].label, &Interrupt::NONE).unwrap().expect("the small one");
+        assert!(small.bbox.x0 >= 120, "only the small object: {:?}", small.bbox);
+        let big = object_at(&map, &smp, 50.0, 80.0, &Interrupt::NONE).unwrap().expect("the big one");
+        assert!(big.bbox.x1 <= 110, "only the big object: {:?}", big.bbox);
+        assert!(object_at(&map, &smp, 110.0, 10.0, &Interrupt::NONE).unwrap().is_none(), "background");
+        assert!(object_at(&map, &smp, f32::NAN, 10.0, &Interrupt::NONE).unwrap().is_none());
+        assert!(object_at(&map, &smp, -5.0, 1e9, &Interrupt::NONE).unwrap().is_none());
+        assert!(object_by_label(&map, &smp, 999, &Interrupt::NONE).unwrap().is_none());
     }
 
     #[test]

@@ -546,7 +546,7 @@ pub fn looks() -> Vec<Look> {
             "reveal",
             "Typing ASCII",
             vec![
-                fx("characterScreen", json!({"cellSize": 10, "depth": 64, "revealOrder": "rows", "useSourceColor": false, "foreground": "#7dff9c", "background": "#020a04"})),
+                fx("characterScreen", json!({"cellSize": 10, "depth": 64, "revealOrder": "rows", "invert": true, "useSourceColor": false, "foreground": "#7dff9c", "background": "#020a04"})),
                 fx("glow", json!({"threshold": 55, "radius": 14, "strength": 110, "tint": 60, "hue": 140})),
             ],
         ),

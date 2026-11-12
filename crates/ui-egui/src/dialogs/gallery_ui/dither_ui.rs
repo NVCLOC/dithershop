@@ -314,6 +314,10 @@ fn load_look(d: &mut GalleryDialog, name: &str, stack: &Value, adds: bool) {
     }
     if stack.get("motion").is_some() {
         d.motion = photocraft_engine::gallery_cmds::dither_motion::Motion::from_stack(stack);
+        // A moving look opens most of the way through its loop, where it shows (a Reveal
+        // starts from nothing on frame 0); Play runs it from there.
+        let m = &d.motion;
+        d.set_frame(m.loop_start + (m.loop_end.saturating_sub(m.loop_start)) * 3 / 4);
     }
 }
 
@@ -379,7 +383,7 @@ fn looks_menu(ui: &mut Ui, d: &mut GalleryDialog) -> Option<&'static str> {
                             load_look(d, &l.name, &l.stack, false);
                             ui.close();
                         }
-                        if ui.small_button("✕").on_hover_text("Delete this look").clicked() {
+                        if ui.small_button("×").on_hover_text("Delete this look").clicked() {
                             let target = (l.collection.clone(), l.name.clone());
                             ui.ctx().data_mut(|m| m.insert_temp(egui::Id::unique(DELETE_LOOK), target));
                             action = Some("deleteLook");
@@ -398,7 +402,7 @@ fn looks_menu(ui: &mut Ui, d: &mut GalleryDialog) -> Option<&'static str> {
         ui.add(egui::TextEdit::singleline(&mut name).hint_text("Name").desired_width(180.0));
         ui.horizontal(|ui| {
             ui.add(egui::TextEdit::singleline(&mut collection).hint_text("Collection").desired_width(130.0));
-            ui.menu_button("▾", |ui| {
+            ui.menu_button("▼", |ui| {
                 for c in ["My Looks", "My Flares", "My Skies", "My Motion"] {
                     if ui.button(c).clicked() {
                         collection = c.into();
@@ -432,6 +436,7 @@ pub(super) fn workflow(ui: &mut Ui, d: &mut GalleryDialog) -> Option<&'static st
                 ("Load preset or palette…", "load"),
                 ("Save stack preset…", "saveStack"),
                 ("Save palette…", "savePalette"),
+                ("Remove background (mask the subject)", "removeBackground"),
                 ("Copy rendered image", "copy"),
                 ("Batch current stack…", "batch"),
             ] {
@@ -668,6 +673,20 @@ pub(super) fn perform(app: &mut PhotocraftApp, ctx: &egui::Context, action: &str
                 d.status = format!("Loaded {}", preset["name"].as_str().unwrap_or("preset"));
                 Ok(Value::Null)
             })
+        }
+        "removeBackground" => {
+            // Select Subject's model finds the subject and a layer mask hides the rest, so the
+            // applied dither shows on the subject only. It runs as a job; Apply after it lands.
+            let layer = d.layer;
+            let r = crate::jobs_ui::run(app, "layer.removeBackground", json!({"layer": layer.0}))?;
+            if let Some(d) = app.distort.gallery.as_mut() {
+                d.status = if r.get("pending").is_some() {
+                    "Masking the subject… the dither will show on the subject only".into()
+                } else {
+                    "Background masked: the dither shows on the subject only".into()
+                };
+            }
+            Ok(r)
         }
         "saveLook" => {
             let (name, collection) = save_look_fields(ctx);

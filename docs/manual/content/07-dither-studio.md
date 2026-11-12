@@ -54,6 +54,9 @@ Every single-colour control (ink, background, glow colour) has a **▾** menu of
 
 **Looks** (top of the left column) loads a complete stack in one click. Tune it afterwards. There are 56 built-in looks in nine groups:
 
+![The Looks menu with the flare library open](images/studio-looks.jpg)
+
+
 | Group | Looks |
 | --- | --- |
 | Showcase | Blue Wave Glow, Amber Bayer Glow, Ice Halftone, Crimson Bayer, Inner Glow, Stipple Fireworks, Dusk Bayer |
@@ -74,7 +77,9 @@ The **Flare library** is different: a flare from it is **added on top of** the c
 
 ### My Looks
 
-Keep your own stacks in named collections. At the bottom of **Looks**, type a **Name**, pick or type a **Collection** (My Looks, My Flares, My Skies, My Motion, or any name) and press **Save Look**. Your collections then appear in the Looks menu under the built-in groups; **✕** beside a look deletes it. A look keeps the whole stack, including keys and motion. Each look is a small JSON file in the `looks` folder of Dithershop's settings folder (one subfolder per collection), so you can copy or share whole collections.
+Keep your own stacks in named collections. At the bottom of **Looks**, type a **Name**, pick or type a **Collection** (My Looks, My Flares, My Skies, My Motion, or any name) and press **Save Look**. Your collections then appear in the Looks menu under the built-in groups; **×** beside a look deletes it. A look keeps the whole stack, including keys and motion. ![Saving the current stack as a look](images/studio-my-looks.jpg)
+
+Each look is a small JSON file in the `looks` folder of Dithershop's settings folder (one subfolder per collection), so you can copy or share whole collections.
 
 Agents get the same palettes and looks from the `dither.presets.list` command, and save, list and delete their own with `dither.looks.save`, `dither.looks.list` and `dither.looks.delete`.
 
@@ -139,6 +144,8 @@ Scatters glowing orbs over the bright areas: **Density**, **Spacing**, **Size**,
 
 Draws a shape per cell for each **luminance band**. Each band has its own shape (circle, square, diamond, cross, triangle, ring, star, spark, heart, hexagon, octagon, half moon, bar, slash, plus, or your own **Import SVG…**), colour, size, rotation, weight and jitter. Up to eight bands.
 
+**Invert** gives the bright areas the dense characters (and the darkest band's shape), for light ink on dark paper.
+
 **Reveal** shows only part of the cells (100% shows all), in a **Reveal Order**: random, rows (reading order) or from the centre out. The **Reveal** motion pattern runs it from nothing to everything over the loop, for a "typing in" or "assembling" animation; the same works on Character Screen.
 
 ![Reveal on a Character Screen, rows order](images/studio-reveal.jpg)
@@ -159,6 +166,7 @@ Under **Print and vector**: set **Lines per inch** and each CMYK plate's angle, 
 
 - **Shuffle settings**: set a **Seed**, lock what to keep, and **Shuffle unlocked values** for quick variations.
 - **Studio › Save stack preset…** saves the whole stack (including keys and motion) as JSON; **Save palette…** saves only the palette; **Load preset or palette…** loads either.
+- **Studio › Remove background (mask the subject)** finds the subject with Select Subject's model and masks everything else on the layer, so the applied stack shows on the subject only. It runs in the background; apply the stack once it finishes.
 - **Studio › Copy rendered image** copies the result to the clipboard.
 - **Studio › Batch current stack…** applies the stack to up to 1,000 images, saving `<name>-dither.png` into a folder. Existing files are skipped; **Cancel** stops after the current image.
 

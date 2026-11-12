@@ -24,7 +24,11 @@ A selection limits edits to part of the image. It shows as a moving dotted outli
 - **Fast model (built in):** about a second on most computers.
 - **HQ model (optional download):** **Select › Download HQ Subject Model…** fetches a 179 MB model once (checked before it is kept) into the `models` folder of Dithershop's settings folder. From then on Select Subject runs both models together, which finds finer outlines and every one of several subjects; it takes a few seconds.
 
-Agents choose the model with `select.subjectModel` (`auto`, `fast`, `quality`, or `classic` for the older colour-based method).
+Select Subject runs in the background: the window keeps working, the status bar shows progress, and **Esc** cancels it. Running it again on the same pixels answers at once.
+
+**Picking one of several subjects.** With the **Object Selection** tool (W), hover over a subject: the model's outline of just that object appears, and a click selects it. Shift-click adds the next one, Alt-click removes one. The model looks at the image once, so moving from object to object is quick.
+
+Agents choose the model with `select.subjectModel`, list the separate objects with `select.objects` and select one with `select.objects {"index": n}` (`auto`, `fast`, `quality`, or `classic` for the older colour-based method).
 
 Hold **Shift** to add to a selection, **Alt** to subtract. **Select › Inverse** (Ctrl+Shift+I) swaps selected and unselected. **Select › Modify** grows, shrinks, smooths or feathers the edge.
 

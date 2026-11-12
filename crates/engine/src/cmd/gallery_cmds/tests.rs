@@ -188,3 +188,22 @@ fn unknown_choice_names_are_bad_params_without_editing() {
     }
     assert!(checked >= 16, "{checked}");
 }
+
+/// Invert swaps which tones get the dense characters (and which band's shape), Reveal 0 shows
+/// none of the cells, and both leave the default render unchanged.
+#[test]
+fn screens_invert_and_reveal() {
+    for filter in ["characterScreen", "shapeScreen"] {
+        let render = |params: serde_json::Value| {
+            let mut s = session(8, "rgb");
+            s.execute("filter.ditherStudio", json!({"effects": [{"filter": filter, "params": params}]})).unwrap();
+            pixels(&s)
+        };
+        let plain = render(json!({"cellSize": 4}));
+        assert_eq!(render(json!({"cellSize": 4, "reveal": 100, "invert": false})), plain, "{filter}: defaults unchanged");
+        assert_ne!(render(json!({"cellSize": 4, "invert": true})), plain, "{filter}: invert changes the mapping");
+        let none = render(json!({"cellSize": 4, "reveal": 0}));
+        let first = &none[..4];
+        assert!(none.chunks(4).all(|px| px == first), "{filter}: nothing revealed is plain paper");
+    }
+}

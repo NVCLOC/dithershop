@@ -4,7 +4,7 @@
 //! composite), run them, and store the result as the selection (or a mask / new layer).
 
 use photocraft_algo::matting::{self, RefineParams};
-use photocraft_algo::segment::{Sampler, SurfaceSampler, focus, grabcut, quick, subject};
+use photocraft_algo::segment::{Sampler, SurfaceSampler, ai, focus, grabcut, quick, subject};
 use photocraft_algo::selection::{Region, SelectionMode, combine_region};
 use photocraft_doc::{Document, Layer, LayerContent, LayerId, LayerMask};
 use photocraft_geom::Rect;
@@ -162,8 +162,80 @@ pub fn sampled_target(doc: &Document, layer: Option<LayerId>, all_layers: bool) 
 /// Object Finder (#4087): the object Object Selection would select at document point `(x, y)`,
 /// sampling `layer` (or the composite). Pure, so the UI can run it on a worker thread while the
 /// pointer hovers; `select.object` with `"point"` commits the same result.
-pub fn find_object(doc: &Document, layer: Option<LayerId>, all_layers: bool, x: f32, y: f32) -> Option<Region> {
+pub fn find_object(doc: &std::sync::Arc<Document>, layer: Option<LayerId>, all_layers: bool, x: f32, y: f32) -> Option<Region> {
+    // The learned model's object under the point, when one is installed and the point is on a
+    // salient object; the colour-based finder otherwise.
+    if let Some(map) = ai_map(doc, layer, all_layers)
+        && let Ok(Some(region)) = with_doc_sampler(doc, layer, all_layers, |smp, _| ai::object_at(&map, smp, x, y, &photocraft_raster::Interrupt::NONE))
+    {
+        return Some(region);
+    }
     with_doc_sampler(doc, layer, all_layers, |smp, doc| grabcut::object_at(smp, doc.bounds(), x, y, grabcut::OBJECT_AT_WORK_PX))
+}
+
+/// The learned model's map of the last document it ran on, reused while that document's pixels
+/// (and the sampled layer) stay the same: hovering object after object with Object Selection,
+/// or listing and picking objects, runs the model once. The document is held weakly.
+struct AiMapCache {
+    doc: std::sync::Weak<Document>,
+    doc_id: photocraft_doc::DocId,
+    target: Option<LayerId>,
+    map: std::sync::Arc<ai::ProbMap>,
+}
+
+static AI_MAP: std::sync::Mutex<Option<AiMapCache>> = std::sync::Mutex::new(None);
+
+/// The model's probability map of `doc` (sampling `layer`, or the composite); `None` without a
+/// model (the web build, tests) or when it cannot run.
+pub fn ai_map(doc: &std::sync::Arc<Document>, layer: Option<LayerId>, all_layers: bool) -> Option<std::sync::Arc<ai::ProbMap>> {
+    let model = ai::subject_model()?;
+    let target = sampled_target(doc, layer, all_layers);
+    {
+        let cache = AI_MAP.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some(c) = cache.as_ref()
+            && c.doc_id == doc.id
+            && c.target == target
+            && c.doc.upgrade().is_some_and(|old| crate::layer_multi_cmds::same_pixels(&old, doc))
+        {
+            return Some(std::sync::Arc::clone(&c.map));
+        }
+    }
+    // Computed outside the lock: a second hover meanwhile may compute it too, never waits.
+    let map = std::sync::Arc::new(with_doc_sampler(doc, layer, all_layers, |smp, d| ai::prob_map(model.as_ref(), smp, d.bounds()))?);
+    *AI_MAP.lock().unwrap_or_else(std::sync::PoisonError::into_inner) =
+        Some(AiMapCache { doc: std::sync::Arc::downgrade(doc), doc_id: doc.id, target, map: std::sync::Arc::clone(&map) });
+    Some(map)
+}
+
+/// `select.objects`: the salient objects the model sees (no `index`), or one of them selected
+/// (`index`, from that list).
+fn select_objects(s: &mut Session, p: &Value) -> Result<Value> {
+    const CMD: &str = "select.objects";
+    let all_layers = b(p, "sampleAllLayers", false);
+    let d = s.active().ok_or(EngineError::NoDocument)?;
+    let doc = std::sync::Arc::clone(&d.doc);
+    let layer = d.active_layer;
+    let index = match p.get("index") {
+        None | Some(Value::Null) => None,
+        Some(v) => Some(v.as_u64().and_then(|i| usize::try_from(i).ok()).ok_or_else(|| bad(CMD, "`index` must be a whole number from the list"))?),
+    };
+    let map = ai_map(&doc, layer, all_layers).ok_or_else(|| EngineError::Other("finding separate objects needs the subject model (the desktop app)".into()))?;
+    let list = ai::objects(&map);
+    let Some(i) = index else {
+        let objects: Vec<Value> = list
+            .iter()
+            .enumerate()
+            .map(|(i, o)| {
+                let b = o.bounds;
+                json!({"index": i, "bounds": [b.x0, b.y0, b.width() as i32, b.height() as i32], "area": o.area, "confidence": o.confidence})
+            })
+            .collect();
+        return Ok(json!({ "objects": objects }));
+    };
+    let info = list.get(i).ok_or_else(|| bad(CMD, &format!("there are {} objects; `index` {i} is past the end", list.len())))?;
+    let region =
+        with_doc_sampler(&doc, layer, all_layers, |smp, _| ai::object_by_label(&map, smp, info.label, &photocraft_raster::Interrupt::NONE)).unwrap_or(None);
+    apply(s, "Select Object", region.as_ref(), mode(p, "replace"))
 }
 
 /// Most objects remembered by [`ObjectFinderCache`].
@@ -327,15 +399,37 @@ fn select_subject(s: &mut Session, p: &Value) -> Result<Value> {
     let target = d.active_layer.filter(|id| !all_layers && d.doc.layer(*id).and_then(Layer::surface).is_some());
     let c = &s.subject_cache;
     let hit = c.target == target && c.doc.upgrade().is_some_and(|old| crate::layer_multi_cmds::same_pixels(&old, &d.doc));
-    let region = if hit {
-        c.region.clone()
-    } else {
-        let doc = std::sync::Arc::clone(&d.doc);
-        let region = with_doc_sampler(&doc, d.active_layer, all_layers, |smp, doc| subject::select_subject(smp, doc.bounds())).map(std::sync::Arc::new);
-        s.subject_cache = SubjectCache { doc: std::sync::Arc::downgrade(&doc), doc_id: Some(doc.id), target, region: region.clone() };
-        region
-    };
-    let out = apply(s, "Select Subject", region.as_deref(), mode(p, "replace"))?;
+    let m = mode(p, "replace");
+    if hit {
+        let region = c.region.clone();
+        return finish_subject(s, region, m);
+    }
+    // A miss runs the model (a second or more; several with the HQ model) as a background job
+    // where the session has worker threads, so the window keeps drawing and Esc cancels it.
+    let doc = std::sync::Arc::clone(&d.doc);
+    let layer = d.active_layer;
+    crate::jobs::run(
+        s,
+        "Select Subject",
+        true,
+        move |ctx| {
+            let region = ctx
+                .stage(0.05, 0.95, "Finding the subject", |ctl| {
+                    with_doc_sampler(&doc, layer, all_layers, |smp, doc| subject::select_subject_with(smp, doc.bounds(), ctl))
+                })
+                .map_err(|_| EngineError::Cancelled)?;
+            Ok((doc, region.map(std::sync::Arc::new)))
+        },
+        move |s, (doc, region)| {
+            s.subject_cache = SubjectCache { doc: std::sync::Arc::downgrade(&doc), doc_id: Some(doc.id), target, region: region.clone() };
+            finish_subject(s, region, m)
+        },
+    )
+}
+
+/// Applies a Select Subject result and keeps the cache following the document.
+fn finish_subject(s: &mut Session, region: Option<std::sync::Arc<Region>>, m: SelectionMode) -> Result<Value> {
+    let out = apply(s, "Select Subject", region.as_deref(), m)?;
     // Follow the document past the selection edit just made (same pixels), so a short history
     // dropping the older state doesn't turn the next repeat into a miss.
     if let Some(d) = s.active()
@@ -553,6 +647,14 @@ pub fn specs() -> Vec<CommandSpec> {
             r##"{"sampleAllLayers":bool=false,"mode":"replace|add|subtract|intersect"="replace"} (samples the selected layer; the composite when no pixel layer is selected)"##,
             has_doc,
             select_subject
+        ),
+        spec!(
+            "select.objects",
+            "Select Objects",
+            [],
+            r##"{"index":int?,"sampleAllLayers":bool=false,"mode":"replace|add|subtract|intersect"="replace"} (no index: lists the separate objects the subject model sees, largest first, as {objects:[{index,bounds,area,confidence}]}; with index: selects that one)"##,
+            has_doc,
+            select_objects
         ),
         spec!(
             "select.refineEdge",

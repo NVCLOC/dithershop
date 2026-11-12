@@ -854,7 +854,9 @@ pub fn show(app: &mut PhotocraftApp, ctx: &egui::Context) {
         .jobs()
         .into_iter()
         .find(|job| matches!(job.command.as_str(), "file.dither.batch" | "file.dither.renderAnimation" | "layer.dither.bakeAnimation"));
-    egui::Area::new(egui::Id::unique("gallery-dialog")).order(egui::Order::Foreground).fixed_pos(screen.min).show(ctx, |ui| {
+    // Middle, not Foreground: menus opened inside (Looks, Studio, + Effect) are Foreground popups,
+    // and a click in a Foreground studio raised it over its own open menu, hiding it.
+    egui::Area::new(egui::Id::unique("gallery-dialog")).order(egui::Order::Middle).fixed_pos(screen.min).show(ctx, |ui| {
         let Some(d) = app.distort.gallery.as_mut() else { return };
         d.history.settle(&d.effects, ctx.input(|i| i.pointer.any_down()));
         let (full, _) = ui.allocate_exact_size(screen.size(), Sense::hover());

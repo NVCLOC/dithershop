@@ -187,6 +187,10 @@ pub(super) fn apply(e: &GalleryEffect, win: &mut Win, src: &Image, has_alpha: bo
     let offset = e.get("offset").round() as i32;
     // Reveal: only part of the cells show, in a random, reading or centre-out order; Motion's
     // Reveal pattern runs it from none to all, an ASCII "typing in" effect.
+    // Invert: bright areas take the dense characters and the darkest band's shape, for light
+    // ink on dark paper.
+    let invert = e.flag("invert");
+    let tone = |l: f32| if invert { 1.0 - l.clamp(0.0, 1.0) } else { l.clamp(0.0, 1.0) };
     let reveal = (e.get("reveal") / 100.0).clamp(0.0, 1.0);
     let order = e.choice("revealOrder");
     let (cols, rows) = (win.w.div_ceil(size).max(1), win.h.div_ceil(size).max(1));
@@ -230,7 +234,7 @@ pub(super) fn apply(e: &GalleryEffect, win: &mut Win, src: &Image, has_alpha: bo
             if let Some((text, rect)) = grid.as_mut() {
                 if row_visible && win.r.x0 + (right as i32) > rect.x0 && win.r.x0 + (cx as i32) < rect.x1 {
                     let character = if weight > 0.0 && !hidden {
-                        let light = lum(&sums.map(|v| v / weight));
+                        let light = tone(lum(&sums.map(|v| v / weight)));
                         glyphs.get(glyph_index(light, glyphs.len(), depth, offset)).map_or(' ', |glyph| glyph.character)
                     } else {
                         ' '
@@ -243,7 +247,7 @@ pub(super) fn apply(e: &GalleryEffect, win: &mut Win, src: &Image, has_alpha: bo
                 continue;
             }
             let average = sums.map(|v| v / weight);
-            let light = lum(&average).clamp(0.0, 1.0);
+            let light = tone(lum(&average));
             let mut position = light * band_total;
             let band = bands
                 .iter()

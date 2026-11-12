@@ -711,3 +711,32 @@ fn refine_edge_rejects_excessive_scratch_before_changing_selection() {
     assert!(error.to_string().contains("not enough memory"), "{error}");
     assert_eq!(s.active().unwrap().doc.selection, before);
 }
+
+/// Select Subject runs on a worker (the window keeps drawing while the model works) and lands
+/// the same selection as running inline; a repeat with the same pixels answers from the cache.
+#[test]
+fn select_subject_runs_as_a_background_job() {
+    let (mut s, inside) = disc(8);
+    let id = match s.start("select.subject", json!({})).unwrap() {
+        crate::jobs::Started::Job(id) => id,
+        crate::jobs::Started::Done(v) => panic!("ran inline: {v}"),
+    };
+    let r = s.wait_job(id).unwrap();
+    assert_eq!(r["changed"], true, "{r}");
+    assert!(sel_iou(&s, 200, 160, &inside) > 0.9);
+    s.execute("select.deselect", json!({})).unwrap();
+    // Cached: answered without a job.
+    assert!(matches!(s.start("select.subject", json!({})).unwrap(), crate::jobs::Started::Done(_)));
+    assert!(sel_iou(&s, 200, 160, &inside) > 0.9);
+}
+
+/// Without a subject model (tests, the web build) listing objects is an error, never a panic,
+/// and bad indexes are refused.
+#[test]
+fn select_objects_needs_the_model_and_checks_its_params() {
+    let (mut s, _) = disc(8);
+    assert!(s.execute("select.objects", json!({})).is_err());
+    for bad in [json!({"index": -1}), json!({"index": "first"}), json!({"index": 1.5})] {
+        assert!(matches!(s.execute("select.objects", bad.clone()), Err(EngineError::BadParams { .. })), "{bad}");
+    }
+}
