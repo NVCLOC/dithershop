@@ -182,9 +182,11 @@ pub fn menu_items(app: &PhotocraftApp) -> Vec<MenuItem> {
             items.insert(after + 1 + k, it);
         }
     }
-    // Dithershop has no release feed of its own (the shared updater would look for PhotoCraft
-    // builds), so the desktop build wires no update check and the always-disabled item is hidden.
-    items.retain(|i| i.id != "help.checkForUpdates");
+    // Check for Updates reads Dithershop's own release repository, which is off unless configured
+    // (see `updates_cmds::repo`); without one the always-disabled item is hidden.
+    if photocraft_engine::updates_cmds::repo().is_none() {
+        items.retain(|i| i.id != "help.checkForUpdates");
+    }
     // Help: the link items and update check, a separator, then System Info and About.
     if let Some(at) = items.iter().position(|i| i.id == "help.systemInfo" || i.id == "help.about") {
         items.insert(

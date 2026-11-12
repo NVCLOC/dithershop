@@ -11,6 +11,46 @@ use crate::commands::{CommandSpec, always};
 use crate::{EngineError, Result, Session};
 
 pub const RELEASES: &str = "https://github.com/storytold/photocraft/releases";
+
+/// Dithershop's own release channel: the GitHub repository (`owner/name`) whose releases Help ▸
+/// Check for Updates reads. Off unless set, at build time with `DITHERSHOP_UPDATE_REPO` or at run
+/// time with [`set_repo`] (the desktop reads `update-repo.txt` in its settings folder). The
+/// repository's releases must be public: the check is anonymous.
+pub const BUILD_REPO: Option<&str> = option_env!("DITHERSHOP_UPDATE_REPO");
+static REPO: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+
+/// Whether `repo` looks like `owner/name` (GitHub's characters only).
+pub fn valid_repo(repo: &str) -> bool {
+    let mut parts = repo.split('/');
+    let ok = |p: Option<&str>| {
+        p.is_some_and(|p| {
+            !p.is_empty() && p != "." && p != ".." && p.len() <= 100 && p.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'))
+        })
+    };
+    ok(parts.next()) && ok(parts.next()) && parts.next().is_none()
+}
+
+/// Sets the release repository for this run; `false` (and nothing set) when it is not
+/// `owner/name` or one was already set.
+pub fn set_repo(repo: &str) -> bool {
+    let repo = repo.trim();
+    valid_repo(repo) && REPO.set(repo.to_string()).is_ok()
+}
+
+/// The release repository, when one is configured.
+pub fn repo() -> Option<&'static str> {
+    REPO.get().map(String::as_str).or(BUILD_REPO.filter(|r| valid_repo(r)))
+}
+
+/// The configured repository's releases page.
+pub fn releases_url() -> Option<String> {
+    repo().map(|r| format!("https://github.com/{r}/releases"))
+}
+
+/// The configured repository's latest-release API address.
+pub fn latest_release_api() -> Option<String> {
+    repo().map(|r| format!("https://api.github.com/repos/{r}/releases/latest"))
+}
 pub type CheckResult = std::result::Result<Option<Release>, String>;
 /// Starts background work and returns immediately. No document or personal data is sent.
 pub type CheckFn = Box<dyn FnMut() -> std::result::Result<Receiver<CheckResult>, String> + Send>;
@@ -84,7 +124,43 @@ pub fn parse_release(bytes: &[u8], current: &str) -> CheckResult {
     if !version.pre.is_empty() || !version.cmp_precedence(&current).is_gt() {
         return Ok(None);
     }
-    Ok(Some(Release { version: version.to_string(), url: format!("{RELEASES}/tag/{tag}") }))
+    let releases = releases_url().unwrap_or_else(|| RELEASES.to_string());
+    Ok(Some(Release { version: version.to_string(), url: format!("{releases}/tag/{tag}") }))
+}
+
+/// The desktop's check against [`repo`]'s latest GitHub release, on a worker thread; `None` when no
+/// repository is configured (Help ▸ Check for Updates is then hidden). Sends nothing but the
+/// request itself.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn github_check() -> Option<CheckFn> {
+    let api = latest_release_api()?;
+    Some(Box::new(move || {
+        let (tx, rx) = std::sync::mpsc::channel();
+        let api = api.clone();
+        std::thread::Builder::new()
+            .name("dithershop-update-check".into())
+            .spawn(move || {
+                let agent: ureq::Agent = ureq::Agent::config_builder()
+                    .timeout_global(Some(std::time::Duration::from_secs(20)))
+                    .user_agent("Dithershop")
+                    .tls_config(ureq::tls::TlsConfig::builder().root_certs(ureq::tls::RootCerts::PlatformVerifier).build())
+                    .http_status_as_error(false)
+                    .build()
+                    .into();
+                let result = match agent.get(&api).header("Accept", "application/vnd.github+json").call() {
+                    Err(e) => Err(format!("Could not reach GitHub: {e}")),
+                    Ok(reply) if reply.status().as_u16() == 404 => Err("No public release was found for Dithershop's release repository".into()),
+                    Ok(reply) if reply.status().as_u16() >= 400 => Err(format!("GitHub answered HTTP {}", reply.status().as_u16())),
+                    Ok(mut reply) => match reply.body_mut().with_config().limit(1 << 20).read_to_vec() {
+                        Ok(bytes) => parse_release(&bytes, crate::build_info::VERSION),
+                        Err(e) => Err(format!("The release information could not be read: {e}")),
+                    },
+                };
+                let _ = tx.send(result);
+            })
+            .map_err(|e| format!("Could not start the update check: {e}"))?;
+        Ok(rx)
+    }))
 }
 
 fn empty_params(p: &Value) -> Result<()> {
@@ -149,6 +225,16 @@ mod tests {
 
     fn response(tag: &str) -> Vec<u8> {
         serde_json::to_vec(&json!({"tag_name": tag, "draft": false, "prerelease": false, "html_url": "https://untrusted.example"})).unwrap()
+    }
+
+    #[test]
+    fn release_repositories_are_owner_slash_name() {
+        assert!(valid_repo("someone/dithershop"));
+        assert!(valid_repo("a-b/c_d.e"));
+        for bad in ["", "dithershop", "a/b/c", "/b", "a/", "a b/c", "a/b?x=1", "../x"] {
+            assert!(!valid_repo(bad), "{bad}");
+        }
+        assert!(!set_repo("not a repo"));
     }
 
     #[test]

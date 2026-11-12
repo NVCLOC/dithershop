@@ -9,10 +9,20 @@
 #![recursion_limit = "256"]
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
-/// PhotoCraft as craft-update knows it, with its 128 px icon and accent colour: the update
-/// prompt shows both, and an AppImage's menu entry gets the icon.
+/// Dithershop as craft-update's check-result window knows it: its name, icon and accent colour,
+/// and its own release repository (`DITHERSHOP_UPDATE_REPO` at build time; none by default). Its
+/// id is not a Craft App's, so the shared self-updater never mistakes it for PhotoCraft.
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
+    id: "dithershop",
+    name: "Dithershop",
+    tagline: "Dithered, glowing poster art",
+    repo: match option_env!("DITHERSHOP_UPDATE_REPO") {
+        Some(r) => r,
+        None => "",
+    },
+    former_ids: &[],
+    former_names: &[],
     icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.photocraft.png")),
     accent: Some([0x2f, 0x7b, 0xf5]),
     ..craft_update::suite::PHOTOCRAFT

@@ -17,6 +17,15 @@ A selection limits edits to part of the image. It shows as a moving dotted outli
 | The main subject, or the sky | Select › Subject, Select › Sky |
 | Everything / nothing | Ctrl+A / Ctrl+D |
 
+## Select Subject and Object Selection
+
+**Select › Subject** and the **Object Selection** tool use a learned salient-object model: they find *objects* (an animal, a person, a group of birds, a wave), not just the area whose colour stands out. The model's map decides what the subject is; the edges are then refined against the image's colours and re-cut at full resolution.
+
+- **Fast model (built in):** about a second on most computers.
+- **HQ model (optional download):** **Select › Download HQ Subject Model…** fetches a 179 MB model once (checked before it is kept) into the `models` folder of Dithershop's settings folder. From then on Select Subject runs both models together, which finds finer outlines and every one of several subjects; it takes a few seconds.
+
+Agents choose the model with `select.subjectModel` (`auto`, `fast`, `quality`, or `classic` for the older colour-based method).
+
 Hold **Shift** to add to a selection, **Alt** to subtract. **Select › Inverse** (Ctrl+Shift+I) swaps selected and unselected. **Select › Modify** grows, shrinks, smooths or feathers the edge.
 
 ## Using a selection

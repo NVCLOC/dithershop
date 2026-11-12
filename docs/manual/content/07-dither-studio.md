@@ -26,6 +26,10 @@ A **screen** is the dither pattern. Pick one under TREATMENTS; the family menu n
 | Pattern (18) | Stipple, Grain screen, Woven, Threshold, Diagonal, Checker, Cross, Diamond, Brick, Ripple, Horizontal/Vertical lines, Cross hatch, Concentric rings, Triangle grid, Zigzag, Scales, Star screen | Textured fills |
 | Modulation (12) | Horizontal/Vertical/Radial/Diagonal/Interference/Spiral wave, Plaid wave, Warped wave, Ray screen, Modulated Feedback X, Uniform Stripe X/Y | Lines and waves through the tones |
 
+Every screen side by side, on the same crop with the same palette (made with `docs/manual/tools/screen_sheet.py`):
+
+![Every screen, by family](images/studio-screens.jpg)
+
 ![A diffusion screen](images/studio-diffusion.jpg)
 
 ### Screen settings
@@ -48,7 +52,7 @@ Every single-colour control (ink, background, glow colour) has a **▾** menu of
 
 ## Looks
 
-**Looks** (top of the left column) loads a complete stack in one click. Tune it afterwards. There are 41 looks in seven groups:
+**Looks** (top of the left column) loads a complete stack in one click. Tune it afterwards. There are 56 built-in looks in nine groups:
 
 | Group | Looks |
 | --- | --- |
@@ -59,8 +63,20 @@ Every single-colour control (ink, background, glow colour) has a **▾** menu of
 | Glitch | VHS Tape, Broken JPEG, Acid Signal, Pixel Sort Melt, Datamosh, Cheap Lens, Signal Wobble |
 | Glow | Neon Night, Dreamy Orbs, Frutiger Aero |
 | Waves | Sunset Horizon, Spiral Signal, Radial Pulse |
+| Motion | Typing ASCII, Falling Snow, Drifting Stars (each loops 48 frames; export a GIF or MP4) |
+| Flare library | Classic Sun, Anamorphic Blue, Golden Ghosts, Starburst, Halo Ring, Neon Pink, Sci-fi Streak, Soft Window Light, Emerald Glint, Red Dwarf, Twin Suns, Ice Spark |
 
-Agents get the same palettes and looks from the `dither.presets.list` command.
+![The Golden Hour look: sky, lens flare and dust](images/studio-flare.jpg)
+
+The **Flare library** is different: a flare from it is **added on top of** the current stack instead of replacing it, so you can drop a tuned flare over any look and move it with **X**/**Y**.
+
+![Anamorphic Blue from the flare library, added over the stack](images/studio-flare-library.jpg)
+
+### My Looks
+
+Keep your own stacks in named collections. At the bottom of **Looks**, type a **Name**, pick or type a **Collection** (My Looks, My Flares, My Skies, My Motion, or any name) and press **Save Look**. Your collections then appear in the Looks menu under the built-in groups; **✕** beside a look deletes it. A look keeps the whole stack, including keys and motion. Each look is a small JSON file in the `looks` folder of Dithershop's settings folder (one subfolder per collection), so you can copy or share whole collections.
+
+Agents get the same palettes and looks from the `dither.presets.list` command, and save, list and delete their own with `dither.looks.save`, `dither.looks.list` and `dither.looks.delete`.
 
 ## Bend lines
 
@@ -93,7 +109,9 @@ These effects generate light, so they work on an empty transparent layer too: ad
 | Lens Flare | Bright core, starburst rays, anamorphic streak, chromatic halo ring and a chain of ghosts through the canvas centre | **X**/**Y** (% of canvas), **Size**, **Brightness**, **Rays**, **Ray Length**, **Rotation**, **Streak**, **Ghosts**, **Ghost Spread**, **Halo**, **Chroma**, **Tint**/**Hue**, **Seed** |
 | Sky | Gradient sky with horizon haze, ground shade and sun | **Top Hue**, **Bottom Hue**, **Saturation**, **Horizon**, **Haze**, **Sun X/Y/Size**, **Amount**, **Blend** (normal, screen, multiply); a palette becomes the gradient |
 | Aurora | Waving curtains of light that fade upward, with striations | **Height**, **Spread**, **Waves**, **Phase**, **Intensity**, **Rays**, **Hue**, **Hue 2**, **Seed** |
-| Particles | Sparkles, bokeh, snow, dust or stars | **Kind**, **Density**, **Spacing**, **Size**, **Variation**, **Brightness**, **Tint**/**Hue**, **Seed** |
+| Particles | Sparkles, bokeh, snow, dust or stars | **Kind**, **Density**, **Spacing**, **Size**, **Variation**, **Brightness**, **Tint**/**Hue**, **Seed**, **Offset X/Y** (moves the whole field) |
+
+Under **MOTION**, the patterns animate these effects without keys: **Drift** and **Scan** move particles sideways or downward by exactly one grid cell per loop (seamless falling snow or drifting stars) and turn a flare's rays; **Orbit** and **Sway** move a flare or the particle field; **Pulse**, **Breathe** and **Flicker** vary brightness; **Ripple** runs an aurora's or Wave Displace's phase a full turn; **Shimmer** reseeds particles each frame.
 
 ### Glitch and tone
 
@@ -102,6 +120,8 @@ These effects generate light, so they work on an empty transparent layer too: ad
 - **Chromatic Aberration:** red pushed outward and blue inward from a centre, stronger toward the edges.
 - **Wave Displace:** rows or columns shifted along a sine wave, with **Split** separating the colour channels.
 - **Posterize:** rounds colours to a few **Levels**.
+
+![The Pixel Sort Melt look](images/studio-glitch.jpg)
 
 ### Glow
 
@@ -117,13 +137,17 @@ Scatters glowing orbs over the bright areas: **Density**, **Spacing**, **Size**,
 
 ### Shape Screen
 
-Draws a shape per cell for each **luminance band**. Each band has its own shape (circle, square, diamond, cross, triangle, or your own **Import SVG…**), colour, size, rotation, weight and jitter. Up to eight bands.
+Draws a shape per cell for each **luminance band**. Each band has its own shape (circle, square, diamond, cross, triangle, ring, star, spark, heart, hexagon, octagon, half moon, bar, slash, plus, or your own **Import SVG…**), colour, size, rotation, weight and jitter. Up to eight bands.
+
+**Reveal** shows only part of the cells (100% shows all), in a **Reveal Order**: random, rows (reading order) or from the centre out. The **Reveal** motion pattern runs it from nothing to everything over the loop, for a "typing in" or "assembling" animation; the same works on Character Screen.
+
+![Reveal on a Character Screen, rows order](images/studio-reveal.jpg)
 
 ![Shape Screen](images/studio-shapes.jpg)
 
 ### Character Screen
 
-Draws the image as text from 48 character sets plus up to ten characters of your own. **Depth** and **Offset** control which characters map to which tones; colour with one ink, the palette or the source colours. **Export character grid…** saves the characters as a UTF-8 text file. Add **Character Glow** above it for glowing glyphs.
+Draws the image as text from 48 character sets plus up to ten characters of your own. **Depth** and **Offset** control which characters map to which tones; **Reveal** and **Reveal Order** show the text appearing (the **Typing ASCII** look animates it); colour with one ink, the palette or the source colours. **Export character grid…** saves the characters as a UTF-8 text file. Add **Character Glow** above it for glowing glyphs.
 
 ![Character Screen](images/studio-characters.jpg)
 

@@ -34,18 +34,6 @@ impl Default for Runtime {
     }
 }
 
-/// The release the engine found, as `craft-update` knows it.
-#[cfg(not(target_arch = "wasm32"))]
-fn release_of(found: &photocraft_engine::updates_cmds::Release) -> craft_update::Release {
-    craft_update::Release {
-        tag: format!("v{}", found.version),
-        version: craft_update::parse_version(&found.version),
-        name: format!("PhotoCraft {}", found.version),
-        html_url: found.url.clone(),
-        ..Default::default()
-    }
-}
-
 pub(crate) fn check(app: &mut PhotocraftApp, _ctx: &egui::Context, params: Value) -> Result<Value, String> {
     let before = app.session.updates.status.clone();
     let result = app.run("help.checkForUpdates", params);
@@ -94,17 +82,9 @@ pub(crate) fn tick(app: &mut PhotocraftApp, ctx: &egui::Context) {
         && app.updates_rt.notified_version.as_ref() != Some(&release.version)
     {
         app.updates_rt.notified_version = Some(release.version.clone());
+        // Dithershop doesn't install updates itself (the shared self-updater knows only the
+        // Craft Apps' packages): `show` offers the release page.
         app.ui.updates_open = true;
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            let updater = &mut app.updates_rt.updater;
-            updater.offer(release_of(release));
-            // While an update installs or waits for the app to close, or while the launcher keeps
-            // this version, no prompt opens: a manual check reports that state in the result window.
-            if std::mem::take(&mut app.updates_rt.requested) && !updater.prompt_open() {
-                updater.check_now(ctx);
-            }
-        }
     }
     #[cfg(not(target_arch = "wasm32"))]
     if !matches!(app.session.updates.status, Status::Checking) {
@@ -129,6 +109,12 @@ pub(crate) fn show(_app: &mut PhotocraftApp, _ctx: &egui::Context) {}
 
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn show(app: &mut PhotocraftApp, ctx: &egui::Context) {
+    if app.ui.updates_open
+        && let Status::Available { release } = app.session.updates.status.clone()
+    {
+        show_available(app, ctx, &release);
+        return;
+    }
     let mut download: Option<String> = None;
     {
         let was_open = app.updates_rt.updater.prompt_open();
@@ -166,6 +152,38 @@ pub(crate) fn show(app: &mut PhotocraftApp, ctx: &egui::Context) {
             let _ = check(app, ctx, serde_json::json!({}));
         }
         craft_update::CheckResultResponse::RestartToUpdate => app.updates_rt.updater.restart_to_update(),
+    }
+}
+
+/// A newer Dithershop release: its version and a link to its page, where the installer is.
+#[cfg(not(target_arch = "wasm32"))]
+fn show_available(app: &mut PhotocraftApp, ctx: &egui::Context, release: &photocraft_engine::updates_cmds::Release) {
+    let mut open = true;
+    let mut action: Option<bool> = None;
+    egui::Window::new("Dithershop Update").collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).open(&mut open).show(
+        ctx,
+        |ui| {
+            ui.label(format!("Dithershop {} is available. You have {}.", release.version, photocraft_engine::build_info::VERSION));
+            ui.label("Download the installer from the release page; your settings and work are kept.");
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                if ui.button("Open Release Page").clicked() {
+                    action = Some(true);
+                }
+                if ui.button("Not Now").clicked() {
+                    action = Some(false);
+                }
+            });
+        },
+    );
+    if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+        action = action.or(Some(false));
+    }
+    if action == Some(true) {
+        crate::links::open(app, ctx, &release.url);
+    }
+    if !open || action.is_some() {
+        app.ui.updates_open = false;
     }
 }
 
@@ -327,14 +345,16 @@ mod tests {
             .send(Ok(Some(Release { version: "99.0.0".into(), url: "https://github.com/storytold/photocraft/releases/tag/v99.0.0".into() })))
             .unwrap();
         at(&mut app, &ctx, 1.0);
-        assert!(app.updates_rt.updater.prompt_open(), "startup prompt initialized on available release");
+        assert!(app.ui.updates_open, "an available release opens the update window");
+        assert!(!app.updates_rt.updater.prompt_open(), "the shared self-updater is not offered the release");
 
-        // Rendering show() renders the prompt modal
         let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
             show(&mut app, ui.ctx());
         });
         output.textures_delta.clear();
-        assert!(app.updates_rt.updater.prompt_open());
+        assert!(app.ui.updates_open, "shown until dismissed");
+        press_escape(&mut app, &ctx);
+        assert!(!app.ui.updates_open, "Escape dismisses it");
     }
 
     #[cfg(not(target_arch = "wasm32"))]

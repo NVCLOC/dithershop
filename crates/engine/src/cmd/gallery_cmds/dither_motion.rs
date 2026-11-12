@@ -35,6 +35,7 @@ pub const PATTERNS: &[(&str, &str)] = &[
     ("flicker", "Flicker"),
     ("shimmer", "Shimmer"),
     ("ripple", "Ripple"),
+    ("reveal", "Reveal"),
 ];
 
 /// Interpolations from a key to the next, `hold` first.
@@ -237,11 +238,61 @@ fn flick(frame: usize) -> f64 {
     f64::from(h) / f64::from(u32::MAX) * 2.0 - 1.0
 }
 
+/// A setting's value (or default) moved by `delta` and wrapped into `0..360`, for angles and phases.
+fn turn(params: &mut Map<String, Value>, filter: F, key: &str, delta: f64) {
+    let base = params.get(key).and_then(Value::as_f64).unwrap_or_else(|| default_of(filter, key));
+    params.insert(key.into(), json!((base + delta).rem_euclid(360.0)));
+}
+
 fn apply_pattern(m: &Motion, local: usize, filter: F, params: &mut Map<String, Value>) {
     let amount = f64::from(m.amount) / 100.0;
     let cycle = f64::from(m.cycle(local));
     let theta = std::f64::consts::TAU * f64::from(m.speed) * cycle;
+    let speed = f64::from(m.speed);
+    let num = |params: &Map<String, Value>, key: &str| params.get(key).and_then(Value::as_f64).unwrap_or_else(|| default_of(filter, key));
     match (filter, m.pattern) {
+        // Particles: the field moves a whole grid cell per cycle, so the loop is seamless.
+        (F::Particles, "drift") => add(params, filter, "offsetX", num(params, "spacing") * speed * cycle),
+        (F::Particles, "scan") => add(params, filter, "offsetY", num(params, "spacing") * speed * cycle),
+        (F::Particles, "orbit") => {
+            let r = num(params, "spacing") * 0.5 * amount;
+            add(params, filter, "offsetX", r * theta.cos());
+            add(params, filter, "offsetY", r * theta.sin());
+        }
+        (F::Particles, "sway") => {
+            add(params, filter, "offsetX", num(params, "spacing") * 0.5 * amount * theta.sin());
+            add(params, filter, "offsetY", num(params, "spacing") * speed * cycle);
+        }
+        (F::Particles | F::LensFlare, "pulse" | "breathe") => add(params, filter, "brightness", 60.0 * amount * theta.sin()),
+        (F::Particles | F::LensFlare, "flicker") => add(params, filter, "brightness", 40.0 * amount * flick(local)),
+        (F::Particles, "shimmer") => {
+            params.insert("seed".into(), json!(local % 65_536));
+        }
+        // Lens flare: the light circles, sways, or its rays turn.
+        (F::LensFlare, "orbit") => {
+            add(params, filter, "x", 12.0 * amount * theta.cos());
+            add(params, filter, "y", 12.0 * amount * theta.sin());
+        }
+        (F::LensFlare, "sway") => add(params, filter, "x", 15.0 * amount * theta.sin()),
+        (F::LensFlare, "drift" | "scan") => {
+            let rays = num(params, "rays").round().max(1.0);
+            turn(params, filter, "rotation", 360.0 / rays * speed * cycle);
+        }
+        (F::LensFlare | F::Sky, "ripple") => add(
+            params,
+            filter,
+            if filter == F::Sky { "sunSize" } else { "size" },
+            0.2 * amount * num(params, if filter == F::Sky { "sunSize" } else { "size" }) * theta.sin(),
+        ),
+        (F::Sky, "pulse" | "breathe") => add(params, filter, "haze", 30.0 * amount * theta.sin()),
+        // Aurora and waves: the phase runs a whole turn per cycle.
+        (F::Aurora | F::WaveDisplace, "drift" | "scan" | "ripple" | "sway") => turn(params, filter, "phase", 360.0 * speed * cycle),
+        (F::Aurora, "pulse" | "breathe") => add(params, filter, "intensity", 50.0 * amount * theta.sin()),
+        (F::Aurora, "flicker") => add(params, filter, "intensity", 30.0 * amount * flick(local)),
+        // Reveal: the screen's cells appear over the first 80% of the loop, then hold.
+        (F::ShapeScreen | F::CharacterScreen, "reveal") => {
+            params.insert("reveal".into(), json!((cycle / 0.8).min(1.0) * 100.0));
+        }
         // Ordered screens repeat every 2-16 cells: drifting 16 cells per cycle loops seamlessly.
         (F::PaletteDither, "drift") => add(params, filter, "phaseX", (16.0 * f64::from(m.speed) * cycle).floor()),
         (F::PaletteDither, "scan") => add(params, filter, "phaseY", (16.0 * f64::from(m.speed) * cycle).floor()),

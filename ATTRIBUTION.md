@@ -10,6 +10,7 @@ next to them.
 
 | Path | Title | Author | Source | License |
 |---|---|---|---|---|
+| `assets/models/u2netp.onnx` | U²-Net-P salient-object model (Select Subject's bundled model); the optional IS-Net download is fetched at run time, not shipped | Xuebin Qin, Zichen Zhang, Chenyang Huang, Masood Dehghan, Osmar R. Zaiane and Martin Jagersand (U²-Net); ONNX export by the rembg project (Daniel Gatis) | <https://github.com/xuebinqin/U-2-Net>; <https://github.com/danielgatis/rembg/releases/tag/v0.0.0> | Apache-2.0, [`LICENSE-U2-Net-Apache-2.0.txt`](assets/models/LICENSE-U2-Net-Apache-2.0.txt) |
 | `docs/manual/images/` | Dithershop manual screenshots, showing "The Great Wave off Kanagawa" | Screenshots: Dithershop contributors; artwork: Katsushika Hokusai (c. 1831) | Screenshots of Dithershop; artwork in the public domain (<https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg>) | Screenshots MIT OR Apache-2.0; artwork LicenseRef-Public-Domain |
 | `crates/codecs/src/codecs/xpm/x11_colors.rs` | X11 `rgb.txt` color-name lookup table (normalized X.Org RGB values) | X.Org Foundation and X11 contributors | <https://cgit.freedesktop.org/xorg/app/rgb/tree/rgb.txt> | MIT (X.Org app/rgb) |
 | `crates/ui-egui/src/i18n/el.tsv` | Greek UI translations | PhotoCraft contributors | Original translations of PhotoCraft's English labels | MIT OR Apache-2.0, [`LICENSE-translations.txt`](crates/ui-egui/src/i18n/LICENSE-translations.txt) |

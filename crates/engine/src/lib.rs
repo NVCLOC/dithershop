@@ -74,6 +74,9 @@ pub use cmd::artboard_cmds;
 #[cfg(not(target_arch = "wasm32"))]
 pub use cmd::asset_cmds;
 pub use cmd::atn_cmds;
+pub use cmd::subject_model_cmds;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod subject_ai;
 pub use cmd::automate_cmds;
 pub use cmd::background_cmds;
 pub use cmd::brush_cmds;

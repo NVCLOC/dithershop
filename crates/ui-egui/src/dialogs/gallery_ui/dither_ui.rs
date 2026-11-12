@@ -296,8 +296,51 @@ fn palette_button(ui: &mut Ui, name: &str, hexes: &[&str]) -> egui::Response {
     response
 }
 
-/// The Looks menu: complete built-in stacks, grouped. Loading one replaces the stack.
-fn looks_menu(ui: &mut Ui, d: &mut GalleryDialog) {
+/// Loads a look: its effects replace the stack (or, for the flare library, join it on top), and
+/// a look that moves brings its Motion settings.
+fn load_look(d: &mut GalleryDialog, name: &str, stack: &Value, adds: bool) {
+    let effects = super::effects_from(stack);
+    if effects.is_empty() {
+        return;
+    }
+    if adds {
+        d.effects.extend(effects);
+        d.selected = d.effects.len().saturating_sub(1);
+        d.status = format!("Added {name}");
+    } else {
+        d.effects = effects;
+        d.selected = 0;
+        d.status = format!("Loaded look: {name}");
+    }
+    if stack.get("motion").is_some() {
+        d.motion = photocraft_engine::gallery_cmds::dither_motion::Motion::from_stack(stack);
+    }
+}
+
+/// Where the Looks menu's "Save current stack" fields keep their text between frames.
+const SAVE_LOOK_NAME: &str = "dither-save-look-name";
+const SAVE_LOOK_COLLECTION: &str = "dither-save-look-collection";
+const DELETE_LOOK: &str = "dither-delete-look";
+
+/// The look name and collection typed into the Looks menu.
+pub(super) fn save_look_fields(ctx: &egui::Context) -> (String, String) {
+    ctx.data(|m| {
+        (
+            m.get_temp::<String>(egui::Id::unique(SAVE_LOOK_NAME)).unwrap_or_default(),
+            m.get_temp::<String>(egui::Id::unique(SAVE_LOOK_COLLECTION)).unwrap_or_default(),
+        )
+    })
+}
+
+/// The saved look whose delete button was pressed, as (collection, name).
+pub(super) fn look_to_delete(ctx: &egui::Context) -> Option<(String, String)> {
+    ctx.data_mut(|m| m.remove_temp::<(String, String)>(egui::Id::unique(DELETE_LOOK)))
+}
+
+/// The Looks menu: built-in stacks by group (the flare library adds to the stack, the others
+/// replace it), the user's saved collections, and saving the current stack as a look.
+fn looks_menu(ui: &mut Ui, d: &mut GalleryDialog) -> Option<&'static str> {
+    let mut action = None;
     ui.menu_button("Looks", |ui| {
         let all = looks();
         let mut groups: Vec<&str> = Vec::new();
@@ -309,27 +352,81 @@ fn looks_menu(ui: &mut Ui, d: &mut GalleryDialog) {
         for group in groups {
             ui.menu_button(group, |ui| {
                 for l in all.iter().filter(|l| l.group == group) {
-                    if ui.button(l.name).clicked() {
-                        let effects = super::effects_from(&l.stack);
-                        if !effects.is_empty() {
-                            d.effects = effects;
-                            d.selected = 0;
-                            d.status = format!("Loaded look: {}", l.name);
-                        }
+                    let button = ui.button(l.name);
+                    let button = if l.adds { button.on_hover_text("Adds this flare on top of the current stack") } else { button };
+                    if button.clicked() {
+                        load_look(d, l.name, &l.stack, l.adds);
                         ui.close();
                     }
                 }
             });
         }
+        let mine = photocraft_engine::gallery_cmds::dither_user_looks::list();
+        let mut collections: Vec<&str> = Vec::new();
+        for l in &mine {
+            if !collections.contains(&l.collection.as_str()) {
+                collections.push(&l.collection);
+            }
+        }
+        if !collections.is_empty() {
+            ui.separator();
+        }
+        for collection in collections {
+            ui.menu_button(collection, |ui| {
+                for l in mine.iter().filter(|l| l.collection == collection) {
+                    ui.horizontal(|ui| {
+                        if ui.button(&l.name).clicked() {
+                            load_look(d, &l.name, &l.stack, false);
+                            ui.close();
+                        }
+                        if ui.small_button("✕").on_hover_text("Delete this look").clicked() {
+                            let target = (l.collection.clone(), l.name.clone());
+                            ui.ctx().data_mut(|m| m.insert_temp(egui::Id::unique(DELETE_LOOK), target));
+                            action = Some("deleteLook");
+                            ui.close();
+                        }
+                    });
+                }
+            });
+        }
+        ui.separator();
+        ui.label("Save current stack as a look");
+        let (mut name, mut collection) = save_look_fields(ui.ctx());
+        if collection.is_empty() {
+            collection = photocraft_engine::gallery_cmds::dither_user_looks::DEFAULT_COLLECTION.into();
+        }
+        ui.add(egui::TextEdit::singleline(&mut name).hint_text("Name").desired_width(180.0));
+        ui.horizontal(|ui| {
+            ui.add(egui::TextEdit::singleline(&mut collection).hint_text("Collection").desired_width(130.0));
+            ui.menu_button("▾", |ui| {
+                for c in ["My Looks", "My Flares", "My Skies", "My Motion"] {
+                    if ui.button(c).clicked() {
+                        collection = c.into();
+                        ui.close();
+                    }
+                }
+            });
+        });
+        ui.ctx().data_mut(|m| {
+            m.insert_temp(egui::Id::unique(SAVE_LOOK_NAME), name.clone());
+            m.insert_temp(egui::Id::unique(SAVE_LOOK_COLLECTION), collection.clone());
+        });
+        if ui.add_enabled(!name.trim().is_empty(), egui::Button::new("Save Look")).clicked() {
+            action = Some("saveLook");
+            ui.close();
+        }
     })
     .response
-    .on_hover_text("Built-in stacks: load one, then tune it");
+    .on_hover_text("Built-in stacks, the flare library and your saved looks");
+    action
 }
 
 pub(super) fn workflow(ui: &mut Ui, d: &mut GalleryDialog) -> Option<&'static str> {
     let mut action = None;
     ui.horizontal(|ui| {
-        looks_menu(ui, d);
+        if let Some(a) = looks_menu(ui, d) {
+            action = Some(a);
+        }
         ui.menu_button("Studio", |ui| {
             for (label, command) in [
                 ("Load preset or palette…", "load"),
@@ -571,6 +668,24 @@ pub(super) fn perform(app: &mut PhotocraftApp, ctx: &egui::Context, action: &str
                 d.status = format!("Loaded {}", preset["name"].as_str().unwrap_or("preset"));
                 Ok(Value::Null)
             })
+        }
+        "saveLook" => {
+            let (name, collection) = save_look_fields(ctx);
+            let stack = d.params();
+            let r = app.run("dither.looks.save", json!({"name": name.trim(), "collection": collection.trim(), "stack": stack}))?;
+            if let Some(d) = app.distort.gallery.as_mut() {
+                d.status = format!("Saved look {} in {}", r["name"].as_str().unwrap_or(""), r["collection"].as_str().unwrap_or(""));
+            }
+            ctx.data_mut(|m| m.remove_temp::<String>(egui::Id::unique(SAVE_LOOK_NAME)));
+            Ok(r)
+        }
+        "deleteLook" => {
+            let (collection, name) = look_to_delete(ctx).ok_or("No look was chosen")?;
+            let r = app.run("dither.looks.delete", json!({"name": name, "collection": collection}))?;
+            if let Some(d) = app.distort.gallery.as_mut() {
+                d.status = format!("Deleted look {name}");
+            }
+            Ok(r)
         }
         "saveStack" | "savePalette" => {
             let mut preset = document_preset(d, action, "Dithershop");

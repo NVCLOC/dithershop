@@ -53,6 +53,14 @@ Dependencies and assets use SPDX identifiers. An expression is allowed when ever
 
 # AGENTS.md: guide for AI agents and contributors
 
+> **This repository is Dithershop**, a fork of PhotoCraft focused on dithered, glowing poster art
+> (Dither Studio, light effects, Asset Search, agent control; see [`DITHERSHOP.md`](DITHERSHOP.md)).
+> In user-facing text (UI, window titles, installers, release names, the manual) the product is
+> **Dithershop** and the command-line tool is `dithershop-cli`. Crate, binary and id names keep
+> PhotoCraft's (`photocraft-*`, `ai.storyteller.photocraft`) so the code stays easy to compare with
+> upstream. The rest of this file is PhotoCraft's guide and applies to the code unchanged; where it
+> says "PhotoCraft" in a user-facing rule, read "Dithershop".
+
 PhotoCraft is an open-source, native, Photoshop-comparable image editor written in **Rust only** (no JavaScript or TypeScript). **No Tauri, Electron or webview shells:** the desktop app is native egui/eframe on wgpu, and the web build is the same Rust compiled to WebAssembly (trunk + wasm-bindgen). Never add Tauri (or any webview/JS UI framework) as a dependency, build step or packaging target. The product name is always written **PhotoCraft** (`{Function}Craft` in PascalCase, like its siblings ArtCraft, ArtCraftX, DesignCraft, VectorCraft, EffectCraft, FilmCraft, LightCraft, PdfCraft) in user-facing text: UI, window titles, About, installers, release names, docs prose. Machine names stay lowercase: crates (`photocraft-*`), binaries, file names, ids (`ai.storyteller.photocraft`). Shared Rust components live in [storytold/craft-libs](https://github.com/storytold/craft-libs) and are pinned by immutable git revision. UI libraries stay at L6. The goal is 1:1 Photoshop parity (same menus, shortcuts, behaviour and file fidelity) with better performance, and every feature drivable by agents. Read this file first, then `docs/`.
 
 ## 1. Orientation (5 minutes)

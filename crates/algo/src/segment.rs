@@ -25,6 +25,7 @@
 //! Colour analysis runs on straight RGB samples in `0..=1` read through a [`Sampler`], so any
 //! bit depth or colour model can be segmented; results are 8-bit coverage [`Region`]s.
 
+pub mod ai;
 pub mod focus;
 pub mod gmm;
 pub mod grabcut;

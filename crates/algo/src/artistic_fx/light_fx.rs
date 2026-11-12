@@ -107,6 +107,15 @@ fn add(acc: &mut Px, c: Px, k: f32) {
     }
 }
 
+/// Runs `f` over the rows of `c` (in parallel on native targets), with the matching row of
+/// `opacity` when the window has one.
+fn rows_with_alpha(c: &mut [Px], opacity: &mut Option<Vec<f32>>, w: usize, f: impl Fn(usize, &mut [Px], Option<&mut [f32]>) + Sync + Send) {
+    match opacity {
+        Some(o) => crate::photo_util::par_rows2(c, o, w, |y, row, alpha| f(y, row, Some(alpha))),
+        None => crate::photo_util::par_rows(c, w, 1, |y, row| f(y, row, None)),
+    }
+}
+
 // ---------------------------------------------------------------------------------------------
 // Lens flare
 
@@ -153,38 +162,56 @@ fn lens_flare(e: &GalleryEffect, win: &mut Win, ctx: &Ctx, ctl: &Interrupt) {
         })
         .collect();
     let mut light = vec![[0.0f32; 3]; win.c.len()];
-    for iy in 0..win.h {
-        if iy % 32 == 0 && ctl.cancelled() {
+    // Each term is skipped where it has faded below about 1e-5 (Gaussians beyond 3.5 widths, the
+    // rays' exponential beyond 11.5 lengths), which is invisible even at 8× brightness and is
+    // most of a large image.
+    const GAUSS: f32 = 3.5;
+    let core_w = size * 0.08;
+    let bloom_w = size * 0.45;
+    let streak_w = size * 0.012 + 0.6;
+    let halo_w = size * 0.05 + 1.0;
+    let halo_r = size * 1.1;
+    let halo_reach = halo_r * chroma * 0.06 + halo_w * GAUSS;
+    let ray_tint = mix([1.0, 1.0, 1.0], base, 0.35);
+    let streak_tint = mix(base, [0.55, 0.75, 1.0], 0.6);
+    let half_pi_per_ray = std::f32::consts::FRAC_PI_2 / rays.max(1.0);
+    let (x0, y0, w) = (win.r.x0, win.r.y0, win.w);
+    crate::photo_util::par_rows(&mut light, w, 1, |iy, row| {
+        if ctl.cancelled() {
             return;
         }
-        let py = (iy as i32 + win.r.y0) as f32 + 0.5;
-        for ix in 0..win.w {
-            let px = (ix as i32 + win.r.x0) as f32 + 0.5;
-            let (dx, dy) = (px - cx, py - cy);
+        let py = (iy as i32 + y0) as f32 + 0.5;
+        let dy = py - cy;
+        for (ix, out) in row.iter_mut().enumerate() {
+            let px = (ix as i32 + x0) as f32 + 0.5;
+            let dx = px - cx;
             let d = (dx * dx + dy * dy).sqrt();
             let mut l = [0.0f32; 3];
             // Core and bloom.
-            add(&mut l, [1.0, 1.0, 1.0], (-(d / (size * 0.08)).powi(2)).exp() * 1.2);
-            add(&mut l, base, (-(d / (size * 0.45)).powi(2)).exp() * 0.5);
+            if d < core_w * GAUSS {
+                add(&mut l, [1.0, 1.0, 1.0], (-(d / core_w).powi(2)).exp() * 1.2);
+            }
+            if d < bloom_w * GAUSS {
+                add(&mut l, base, (-(d / bloom_w).powi(2)).exp() * 0.5);
+            }
             // Starburst: thin rays, a second fainter set between them.
-            if rays > 0.0 && ray_len > 0.0 {
+            if rays > 0.0 && ray_len > 0.0 && d < ray_len * 11.5 {
                 let theta = dy.atan2(dx) + rotation;
-                let main = (theta * rays / 2.0).cos().abs().powf(80.0);
-                let minor = (theta * rays / 2.0 + std::f32::consts::FRAC_PI_2 / rays.max(1.0)).cos().abs().powf(160.0) * 0.4;
+                let main = (theta * rays / 2.0).cos().abs().powi(80);
+                let minor = (theta * rays / 2.0 + half_pi_per_ray).cos().abs().powi(160) * 0.4;
                 let fall = (-d / ray_len).exp() * (1.0 - (-(d / (size * 0.03 + 1.0)).powi(2)).exp() * 0.5);
-                add(&mut l, mix([1.0, 1.0, 1.0], base, 0.35), (main + minor) * fall * 0.9);
+                add(&mut l, ray_tint, (main + minor) * fall * 0.9);
             }
             // Anamorphic streak.
-            if streak > 0.0 {
-                let s = (-(dy / (size * 0.012 + 0.6)).powi(2)).exp() * (-dx.abs() / (size * streak * 3.0)).exp();
-                add(&mut l, mix(base, [0.55, 0.75, 1.0], 0.6), s * 0.9);
+            if streak > 0.0 && dy.abs() < streak_w * GAUSS {
+                let s = (-(dy / streak_w).powi(2)).exp() * (-dx.abs() / (size * streak * 3.0)).exp();
+                add(&mut l, streak_tint, s * 0.9);
             }
             // Halo ring, each channel at a slightly different radius.
-            if halo > 0.0 {
-                let width = size * 0.05 + 1.0;
+            if halo > 0.0 && (d - halo_r).abs() < halo_reach {
                 for (ch, v) in l.iter_mut().enumerate() {
-                    let r = size * 1.1 * (1.0 + (ch as f32 - 1.0) * chroma * 0.06);
-                    *v += (-((d - r) / width).powi(2)).exp() * 0.22 * halo * base[ch].max(0.35);
+                    let r = halo_r * (1.0 + (ch as f32 - 1.0) * chroma * 0.06);
+                    *v += (-((d - r) / halo_w).powi(2)).exp() * 0.22 * halo * base[ch].max(0.35);
                 }
             }
             for g in &list {
@@ -200,10 +227,11 @@ fn lens_flare(e: &GalleryEffect, win: &mut Win, ctx: &Ctx, ctl: &Interrupt) {
                     *v += (disc * 0.6 + rim * 0.5) * g.opacity * g.color[ch];
                 }
             }
-            if let Some(out) = light.get_mut(iy * win.w + ix) {
-                *out = l.map(|v| (v * bright).max(0.0));
-            }
+            *out = l.map(|v| (v * bright).max(0.0));
         }
+    });
+    if ctl.cancelled() {
+        return;
     }
     add_light(win, &light, false);
 }
@@ -227,8 +255,11 @@ fn sky(e: &GalleryEffect, win: &mut Win, ctx: &Ctx) {
     let top = hsl(top_h, sat, 0.18);
     let mid = hsl((top_h + bottom_h) / 2.0, sat * 0.8, 0.5);
     let low = hsl(bottom_h, sat, 0.76);
-    for iy in 0..win.h {
-        let v = (((iy as i32 + win.r.y0) as f32 + 0.5 - by) / bh).clamp(0.0, 1.0);
+    let (x0, y0, w) = (win.r.x0, win.r.y0, win.w);
+    let glow = hsl(bottom_h, 0.9, 0.65);
+    rows_with_alpha(&mut win.c, &mut win.opacity, w, |iy, row, mut alpha| {
+        let y = (iy as i32 + y0) as f32 + 0.5;
+        let v = ((y - by) / bh).clamp(0.0, 1.0);
         let base = if v <= horizon {
             let t = if horizon > 0.0 { v / horizon } else { 1.0 };
             palette_ramp(e, t).unwrap_or_else(|| if t < 0.6 { mix(top, mid, t / 0.6) } else { mix(mid, low, (t - 0.6) / 0.4) })
@@ -236,24 +267,24 @@ fn sky(e: &GalleryEffect, win: &mut Win, ctx: &Ctx) {
             let ground = palette_ramp(e, 1.0).unwrap_or(low).map(|c| c * 0.35);
             mix(palette_ramp(e, 1.0).unwrap_or(low), ground, ((v - horizon) / (1.0 - horizon).max(0.01) * 3.0).min(1.0))
         };
-        for ix in 0..win.w {
-            let i = iy * win.w + ix;
-            let px = (ix as i32 + win.r.x0) as f32 + 0.5;
+        let haze_k = haze * 0.45 * (-((v - horizon) / 0.07).powi(2)).exp();
+        for (ix, pixel) in row.iter_mut().enumerate() {
+            let px = (ix as i32 + x0) as f32 + 0.5;
             let mut c = base;
-            add(&mut c, [1.0, 0.96, 0.9], haze * 0.45 * (-((v - horizon) / 0.07).powi(2)).exp());
+            add(&mut c, [1.0, 0.96, 0.9], haze_k);
             if sun > 0.0 {
-                let d = ((px - sun_x).powi(2) + ((iy as i32 + win.r.y0) as f32 + 0.5 - sun_y).powi(2)).sqrt();
+                let d = ((px - sun_x).powi(2) + (y - sun_y).powi(2)).sqrt();
                 let disc = ((sun - d) / (sun * 0.06).max(1.0) + 0.5).clamp(0.0, 1.0);
                 add(&mut c, [1.0, 0.95, 0.8], disc);
-                add(&mut c, hsl(bottom_h, 0.9, 0.65), (-(d / (sun * 4.0)).powi(2)).exp() * 0.55);
+                add(&mut c, glow, (-(d / (sun * 4.0)).powi(2)).exp() * 0.55);
             }
             let c = c.map(|x| x.clamp(0.0, 1.0));
-            let Some(pixel) = win.c.get_mut(i) else { continue };
             match blend {
                 "screen" => *pixel = std::array::from_fn(|k| 1.0 - (1.0 - pixel[k]) * (1.0 - c[k] * amount)),
                 "multiply" => *pixel = std::array::from_fn(|k| pixel[k] * (1.0 - amount + amount * c[k])),
                 _ => {
-                    let a = win.opacity.as_ref().and_then(|o| o.get(i)).copied().unwrap_or(1.0);
+                    let slot = alpha.as_deref_mut().and_then(|o| o.get_mut(ix));
+                    let a = slot.as_deref().copied().unwrap_or(1.0);
                     // On a layer with transparency the sky paints under nothing: it fills empty
                     // pixels at Amount and mixes over painted ones.
                     let out = a + (1.0 - a) * amount;
@@ -261,13 +292,13 @@ fn sky(e: &GalleryEffect, win: &mut Win, ctx: &Ctx) {
                         let over = amount * a + (1.0 - a) * amount;
                         *pixel = mix(*pixel, c, (over / out).clamp(0.0, 1.0));
                     }
-                    if let Some(alpha) = win.opacity.as_mut().and_then(|o| o.get_mut(i)) {
+                    if let Some(alpha) = slot {
                         *alpha = out;
                     }
                 }
             }
         }
-    }
+    });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -285,32 +316,42 @@ fn aurora(e: &GalleryEffect, win: &mut Win, ctx: &Ctx, ctl: &Interrupt) {
     let striation = (e.get("rays") / 100.0).clamp(0.0, 1.0);
     let seed = e.get("seed").round().clamp(0.0, 65535.0) as u32;
     let (c1, c2) = (hsl(e.get("hue"), 0.95, 0.55), hsl(e.get("hue2"), 0.9, 0.6));
+    // The curtain's lower edge and striation per column, then the rows in parallel.
+    let columns: Vec<(f32, f32)> = (0..win.w)
+        .map(|ix| {
+            let x = (ix as i32 + win.r.x0) as f32 + 0.5;
+            let u = (x - bx) / bw;
+            let mut edge = base;
+            for i in 1..=waves {
+                let f = i as f32;
+                edge += bh * 0.07 / f * (u * TAU * (0.6 + 0.7 * f) + phase * (1.0 + 0.3 * f) + TAU * hash01(i, 0, 21, seed)).sin();
+            }
+            let stripes =
+                1.0 - striation * (0.5 - 0.5 * (x * 0.09 + 3.0 * (x * 0.013 + phase).sin()).sin()) * (0.6 + 0.4 * hash01((x / 3.0) as i32, 0, 22, seed));
+            (edge, stripes)
+        })
+        .collect();
     let mut light = vec![[0.0f32; 3]; win.c.len()];
-    for ix in 0..win.w {
-        if ix % 64 == 0 && ctl.cancelled() {
+    let y0 = win.r.y0;
+    let below = bh * 0.008 + 2.0;
+    crate::photo_util::par_rows(&mut light, win.w, 1, |iy, row| {
+        if ctl.cancelled() {
             return;
         }
-        let x = (ix as i32 + win.r.x0) as f32 + 0.5;
-        let u = (x - bx) / bw;
-        let mut edge = base;
-        for i in 1..=waves {
-            let f = i as f32;
-            edge += bh * 0.07 / f * (u * TAU * (0.6 + 0.7 * f) + phase * (1.0 + 0.3 * f) + TAU * hash01(i, 0, 21, seed)).sin();
-        }
-        let stripes = 1.0 - striation * (0.5 - 0.5 * (x * 0.09 + 3.0 * (x * 0.013 + phase).sin()).sin()) * (0.6 + 0.4 * hash01((x / 3.0) as i32, 0, 22, seed));
-        for iy in 0..win.h {
-            let y = (iy as i32 + win.r.y0) as f32 + 0.5;
-            let (v, t) = if y <= edge {
+        let y = (iy as i32 + y0) as f32 + 0.5;
+        for (out, (edge, stripes)) in row.iter_mut().zip(&columns) {
+            let (v, t) = if y <= *edge {
                 let t = (edge - y) / rise;
                 ((-t * 3.0).exp(), t)
             } else {
-                ((-((y - edge) / (bh * 0.008 + 2.0)).powi(2)).exp(), 0.0)
+                ((-((y - edge) / below).powi(2)).exp(), 0.0)
             };
             let color = palette_ramp(e, (t * 1.2).min(1.0)).unwrap_or_else(|| mix(c1, c2, (t * 1.2).min(1.0)));
-            if let Some(out) = light.get_mut(iy * win.w + ix) {
-                *out = color.map(|c| c * v * stripes * intensity * 0.7);
-            }
+            *out = color.map(|c| c * v * stripes * intensity * 0.7);
         }
+    });
+    if ctl.cancelled() {
+        return;
     }
     add_light(win, &light, false);
 }
@@ -355,8 +396,10 @@ fn particles(e: &GalleryEffect, win: &mut Win, ctl: &Interrupt) {
         return;
     }
     let extent = particle_extent(e);
-    let (cx0, cx1) = (((win.r.x0 as f32 - extent) / spacing).floor() as i32, ((win.r.x1 as f32 + extent) / spacing).ceil() as i32);
-    let (cy0, cy1) = (((win.r.y0 as f32 - extent) / spacing).floor() as i32, ((win.r.y1 as f32 + extent) / spacing).ceil() as i32);
+    // The whole field shifted (Motion's drift moves it a whole cell per loop, so loops are seamless).
+    let (ox, oy) = (e.get("offsetX").clamp(-2000.0, 2000.0), e.get("offsetY").clamp(-2000.0, 2000.0));
+    let (cx0, cx1) = (((win.r.x0 as f32 - ox - extent) / spacing).floor() as i32, ((win.r.x1 as f32 - ox + extent) / spacing).ceil() as i32);
+    let (cy0, cy1) = (((win.r.y0 as f32 - oy - extent) / spacing).floor() as i32, ((win.r.y1 as f32 - oy + extent) / spacing).ceil() as i32);
     if i64::from(cx1 - cx0).saturating_mul(i64::from(cy1 - cy0)) > 2_000_000 {
         return;
     }
@@ -369,8 +412,8 @@ fn particles(e: &GalleryEffect, win: &mut Win, ctl: &Interrupt) {
             if hash01(cx, cy, 31, seed) >= density {
                 continue;
             }
-            let px = (cx as f32 + hash01(cx, cy, 32, seed)) * spacing;
-            let py = (cy as f32 + hash01(cx, cy, 33, seed)) * spacing;
+            let px = (cx as f32 + hash01(cx, cy, 32, seed)) * spacing + ox;
+            let py = (cy as f32 + hash01(cx, cy, 33, seed)) * spacing + oy;
             let r = size * (1.0 - 0.75 * variation * hash01(cx, cy, 34, seed));
             let star = hash01(cx, cy, 35, seed) > 0.85;
             let ink = palette_color(e, (hash01(cx, cy, 36, seed) * 16.0) as usize)
@@ -490,10 +533,12 @@ fn pixelate(e: &GalleryEffect, win: &mut Win) {
 fn posterize(e: &GalleryEffect, win: &mut Win) {
     let levels = e.get("levels").round().clamp(2.0, 32.0) - 1.0;
     let strength = (e.get("strength") / 100.0).clamp(0.0, 1.0);
-    for px in &mut win.c {
-        let p = px.map(|v| (v.clamp(0.0, 1.0) * levels).round() / levels);
-        *px = mix(*px, p, strength);
-    }
+    crate::photo_util::par_rows(&mut win.c, win.w, 1, |_, row| {
+        for px in row {
+            let p = px.map(|v| (v.clamp(0.0, 1.0) * levels).round() / levels);
+            *px = mix(*px, p, strength);
+        }
+    });
 }
 
 fn sample(src: &[Px], w: usize, h: usize, x: f32, y: f32) -> Px {
@@ -511,23 +556,21 @@ fn chromatic(e: &GalleryEffect, win: &mut Win, ctx: &Ctx) {
     let (cx, cy) = (bx + bw * e.get("x") / 100.0, by + bh * e.get("y") / 100.0);
     let rmax = (bw * bw + bh * bh).sqrt() / 2.0;
     let original = win.c.clone();
-    for iy in 0..win.h {
-        for ix in 0..win.w {
-            let (px, py) = ((ix as i32 + win.r.x0) as f32 + 0.5 - cx, (iy as i32 + win.r.y0) as f32 + 0.5 - cy);
+    let (x0, y0, w, h) = (win.r.x0, win.r.y0, win.w, win.h);
+    crate::photo_util::par_rows(&mut win.c, w, 1, |iy, row| {
+        let py = (iy as i32 + y0) as f32 + 0.5 - cy;
+        for (ix, out) in row.iter_mut().enumerate() {
+            let px = (ix as i32 + x0) as f32 + 0.5 - cx;
             let d = (px * px + py * py).sqrt();
             if d <= 0.0 {
                 continue;
             }
             let shift = amount * (d / rmax).min(1.5).powf(falloff);
             let (ux, uy) = (px / d * shift, py / d * shift);
-            let r = sample(&original, win.w, win.h, ix as f32 + ux, iy as f32 + uy);
-            let b = sample(&original, win.w, win.h, ix as f32 - ux, iy as f32 - uy);
-            if let Some(out) = win.c.get_mut(iy * win.w + ix) {
-                out[0] = r[0];
-                out[2] = b[2];
-            }
+            out[0] = sample(&original, w, h, ix as f32 + ux, iy as f32 + uy)[0];
+            out[2] = sample(&original, w, h, ix as f32 - ux, iy as f32 - uy)[2];
         }
-    }
+    });
 }
 
 /// Wave Displace: rows (or columns) shifted along a sine wave, with an optional per-channel
@@ -540,28 +583,26 @@ fn wave_displace(e: &GalleryEffect, win: &mut Win) {
     let vertical = e.choice("direction") == "vertical";
     let original = win.c.clone();
     let alpha = win.opacity.clone();
-    for iy in 0..win.h {
-        for ix in 0..win.w {
-            let t = if vertical { (ix as i32 + win.r.x0) as f32 } else { (iy as i32 + win.r.y0) as f32 };
+    let (x0, y0, w, h) = (win.r.x0, win.r.y0, win.w, win.h);
+    rows_with_alpha(&mut win.c, &mut win.opacity, w, |iy, row, mut coverage| {
+        for (ix, out) in row.iter_mut().enumerate() {
+            let t = if vertical { (ix as i32 + x0) as f32 } else { (iy as i32 + y0) as f32 };
             let s = amp * (t / wavelength * TAU + phase).sin();
             let at = |o: f32| if vertical { (ix as f32, iy as f32 - s - o) } else { (ix as f32 - s - o, iy as f32) };
             let (gx, gy) = at(0.0);
-            let g = sample(&original, win.w, win.h, gx, gy);
+            let g = sample(&original, w, h, gx, gy);
             let (rx, ry) = at(split);
             let (qx, qy) = at(-split);
-            let i = iy * win.w + ix;
-            if let Some(out) = win.c.get_mut(i) {
-                *out = [sample(&original, win.w, win.h, rx, ry)[0], g[1], sample(&original, win.w, win.h, qx, qy)[2]];
-            }
-            if let (Some(a), Some(o)) = (alpha.as_ref(), win.opacity.as_mut()) {
-                let xi = (gx.round() as i64).clamp(0, win.w as i64 - 1) as usize;
-                let yi = (gy.round() as i64).clamp(0, win.h as i64 - 1) as usize;
-                if let (Some(src), Some(dst)) = (a.get(yi * win.w + xi), o.get_mut(i)) {
+            *out = [sample(&original, w, h, rx, ry)[0], g[1], sample(&original, w, h, qx, qy)[2]];
+            if let (Some(a), Some(o)) = (alpha.as_ref(), coverage.as_deref_mut()) {
+                let xi = (gx.round() as i64).clamp(0, w as i64 - 1) as usize;
+                let yi = (gy.round() as i64).clamp(0, h as i64 - 1) as usize;
+                if let (Some(src), Some(dst)) = (a.get(yi * w + xi), o.get_mut(ix)) {
                     *dst = *src;
                 }
             }
         }
-    }
+    });
 }
 
 #[cfg(test)]
@@ -590,6 +631,22 @@ mod tests {
     /// A busy test image: neighbouring pixels jump around, so a sort always moves something.
     fn gradient(x: i32, y: i32) -> f32 {
         ((x * 53 + y * 17).rem_euclid(29)) as f32 / 28.0
+    }
+
+    /// Timing on a 24 MP image, one window on one thread (the app splits it into tiles across
+    /// threads): `cargo test --release -p photocraft-algo --lib light_fx::tests::timing_24mp -- --ignored --nocapture`.
+    #[test]
+    #[ignore]
+    fn timing_24mp() {
+        let (w, h) = (6000usize, 4000usize);
+        let c = ctx(w as i32, h as i32);
+        for f in FILTERS {
+            let e = GalleryEffect::new(*f);
+            let mut win = window(w, h, 0, gradient);
+            let t = std::time::Instant::now();
+            apply(&e, &mut win, &c, &Interrupt::NONE);
+            println!("{f:?}: {} ms", t.elapsed().as_millis());
+        }
     }
 
     #[test]

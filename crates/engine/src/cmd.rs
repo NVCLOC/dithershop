@@ -152,6 +152,7 @@ pub mod smartselect_cmds;
 pub mod solid_fill_cmds;
 pub mod stamp_cmds;
 pub mod style_asl_cmds;
+pub mod subject_model_cmds;
 pub mod swatch_cmds;
 pub mod symmetry_cmds;
 pub(super) mod timeline_cmds;
@@ -1353,6 +1354,7 @@ fn build() -> Vec<CommandSpec> {
     v.extend(crate::ffmpeg::specs());
     #[cfg(not(target_arch = "wasm32"))]
     v.extend(crate::asset_cmds::specs());
+    v.extend(crate::subject_model_cmds::specs());
     v.extend(crate::gradient_fill_cmds::specs());
     v.extend(crate::solid_fill_cmds::specs());
     v.extend(crate::pattern_fill_cmds::specs());

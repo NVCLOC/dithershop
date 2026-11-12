@@ -17,6 +17,7 @@ mod dither_export;
 pub mod dither_motion;
 pub mod dither_presets;
 mod dither_stencil;
+pub mod dither_user_looks;
 mod dither_workflow;
 pub use dither_export::{PLATES, PlateSettings, cmyk_proof, svg_paths};
 pub use dither_stencil::{character_grid, svg_mask};
@@ -263,6 +264,7 @@ pub fn specs() -> Vec<CommandSpec> {
     v.extend(dither_export::specs());
     v.extend(dither_animation::specs());
     v.extend(dither_presets::specs());
+    v.extend(dither_user_looks::specs());
     v.push(CommandSpec {
         id: "filter.ditherStudio",
         label: "Dither Studioâ€¦",
@@ -288,6 +290,15 @@ pub fn specs() -> Vec<CommandSpec> {
         CharacterGlow,
         Glow,
         LightOrbs,
+        LensFlare,
+        Sky,
+        Aurora,
+        Particles,
+        PixelSort,
+        Pixelate,
+        Posterize,
+        ChromaticAberration,
+        WaveDisplace,
         ColoredPencil,
         Cutout,
         DryBrush,

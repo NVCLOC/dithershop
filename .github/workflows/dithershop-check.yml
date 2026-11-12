@@ -1,0 +1,41 @@
+# A small check for Dithershop: the inherited PhotoCraft CI is disabled (it runs for hours per
+# push). This builds the headless CLI and the engine's library, and runs the selection and
+# dithering tests, on Linux. Runs on pushes to main that touch Rust code, and by hand.
+name: Dithershop check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "crates/**"
+      - "apps/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dithershop-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build the CLI
+        run: cargo build -p photocraft-cli --locked
+      - name: Selection, subject model and dither tests
+        run: |
+          cargo test --locked -p photocraft-algo --lib segment::
+          cargo test --locked -p photocraft-engine --lib -- subject smartselect gallery_cmds subject_model
+      - name: The CLI runs
+        run: ./target/debug/photocraft-cli --version

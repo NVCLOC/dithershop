@@ -21,13 +21,14 @@ Pick a **Pattern** to animate without keys. **Speed** is whole cycles per loop a
 
 | Pattern | What moves |
 | --- | --- |
-| Drift / Scan | The screen slides sideways / downward |
-| Orbit / Sway | The screen circles / rocks side to side |
-| Pulse | Threshold rises and falls (offset on Character Screen) |
-| Breathe | Contrast swells |
-| Flicker | Brightness jumps each frame |
-| Shimmer | Fresh grain each frame (new placement on Shape Screen) |
-| Ripple | Midtones wave |
+| Drift / Scan | The screen slides sideways / downward; particles drift sideways / fall one grid cell per loop; a lens flare's rays turn |
+| Orbit / Sway | The screen circles / rocks side to side; a lens flare or the particle field circles / sways |
+| Pulse | Threshold rises and falls (offset on Character Screen; brightness on flares and particles; haze on Sky; intensity on Aurora) |
+| Breathe | Contrast swells (as Pulse on flares, particles, Sky and Aurora) |
+| Flicker | Brightness jumps each frame (screens, flares, particles, aurora) |
+| Shimmer | Fresh grain each frame (new placement on Shape Screen and particles) |
+| Ripple | Midtones wave; an aurora's or Wave Displace's phase runs a full turn; a flare or the sun grows and shrinks |
+| Reveal | Shape and Character Screen cells appear over the first 80% of the loop, in the screen's **Reveal Order** (an ASCII "typing in" effect) |
 
 ## Keyframes
 

@@ -1,4 +1,5 @@
-//! Select Subject (classical, heuristic).
+//! Select Subject. With a learned model installed ([`super::ai`]) that model decides what the
+//! subject is; this module is the classical, heuristic method and the fallback.
 //!
 //! Photoshop uses a learned model; we approximate it with salient-object detection feeding a
 //! GrabCut:
@@ -57,6 +58,22 @@ pub fn select_subject(sampler: &dyn Sampler, canvas: Rect) -> Option<Region> {
 /// [`select_subject`] that stops with `Err(Cancelled)` once `ctl` is cancelled, asked between
 /// stages and inside every min cut (the GrabCut iterations and the full-resolution re-cut).
 pub fn select_subject_with(sampler: &dyn Sampler, canvas: Rect, ctl: &Interrupt) -> Result<Option<Region>, Cancelled> {
+    if canvas.width() < 4 || canvas.height() < 4 {
+        return Ok(None);
+    }
+    // A learned model, when the app installed one, knows what an object is; the colour-based
+    // method below is the fallback.
+    if let Some(model) = super::ai::subject_model()
+        && let Some(region) = super::ai::select_subject(model.as_ref(), sampler, canvas, ctl)?
+    {
+        return Ok(Some(region));
+    }
+    select_subject_classic(sampler, canvas, ctl)
+}
+
+/// The classical, colour-based Select Subject (the steps in the module docs), whatever model is
+/// installed.
+pub fn select_subject_classic(sampler: &dyn Sampler, canvas: Rect, ctl: &Interrupt) -> Result<Option<Region>, Cancelled> {
     if canvas.width() < 4 || canvas.height() < 4 {
         return Ok(None);
     }

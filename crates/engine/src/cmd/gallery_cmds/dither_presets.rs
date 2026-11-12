@@ -211,6 +211,8 @@ pub struct Look {
     pub name: &'static str,
     /// `{"effects": [{filter, params, visible}]}`, the shape saved stack presets use.
     pub stack: Value,
+    /// Added on top of the current stack instead of replacing it (the flare library).
+    pub adds: bool,
 }
 
 /// A palette preset's colors as a JSON array (empty when the name is unknown, which a test rules out).
@@ -228,7 +230,76 @@ fn fx(filter: &str, params: Value) -> Value {
 }
 
 fn look(group: &'static str, name: &'static str, effects: Vec<Value>) -> Look {
-    Look { group, name, stack: json!({"effects": effects}) }
+    Look { group, name, stack: json!({"effects": effects}), adds: false }
+}
+
+/// A look that moves: its stack loops 48 frames (4 s at 12 fps) with a Motion pattern.
+fn moving(pattern: &str, name: &'static str, effects: Vec<Value>) -> Look {
+    Look {
+        group: "Motion",
+        name,
+        stack: json!({"effects": effects, "motion": {"fps": 12, "duration": 48, "loop": true, "pattern": pattern, "speed": 1, "amount": 50}}),
+        adds: false,
+    }
+}
+
+/// A single light layer for the flare library: loading it adds it to the current stack.
+fn flare(name: &'static str, params: Value) -> Look {
+    Look { group: "Flare library", name, stack: json!({"effects": [fx("lensFlare", params)]}), adds: true }
+}
+
+/// The flare library: lens flares to add over any stack, each tuned to a common look.
+fn flare_library() -> Vec<Look> {
+    vec![
+        flare(
+            "Classic Sun",
+            json!({"x": 75, "y": 20, "size": 200, "brightness": 110, "rays": 12, "rayLength": 80, "streak": 40, "ghosts": 6, "halo": 70, "chroma": 40, "tint": 40, "hue": 40}),
+        ),
+        flare(
+            "Anamorphic Blue",
+            json!({"x": 50, "y": 45, "size": 150, "brightness": 120, "rays": 0, "streak": 200, "ghosts": 3, "halo": 30, "chroma": 70, "tint": 80, "hue": 210}),
+        ),
+        flare(
+            "Golden Ghosts",
+            json!({"x": 20, "y": 25, "size": 160, "brightness": 90, "rays": 6, "rayLength": 50, "streak": 20, "ghosts": 10, "ghostSpread": 140, "halo": 50, "chroma": 60, "tint": 75, "hue": 35}),
+        ),
+        flare(
+            "Starburst",
+            json!({"x": 60, "y": 35, "size": 120, "brightness": 140, "rays": 24, "rayLength": 160, "streak": 0, "ghosts": 2, "halo": 20, "chroma": 30, "tint": 20, "hue": 50}),
+        ),
+        flare(
+            "Halo Ring",
+            json!({"x": 50, "y": 50, "size": 260, "brightness": 90, "rays": 0, "streak": 0, "ghosts": 4, "halo": 200, "chroma": 100, "tint": 30, "hue": 190}),
+        ),
+        flare(
+            "Neon Pink",
+            json!({"x": 30, "y": 70, "size": 140, "brightness": 130, "rays": 8, "rayLength": 70, "streak": 120, "ghosts": 5, "halo": 60, "chroma": 50, "tint": 90, "hue": 320}),
+        ),
+        flare(
+            "Sci-fi Streak",
+            json!({"x": 50, "y": 50, "size": 90, "brightness": 160, "rays": 4, "rayLength": 40, "streak": 200, "ghosts": 0, "halo": 0, "tint": 85, "hue": 195}),
+        ),
+        flare(
+            "Soft Window Light",
+            json!({"x": 85, "y": 15, "size": 380, "brightness": 70, "rays": 0, "streak": 10, "ghosts": 3, "halo": 40, "chroma": 20, "tint": 50, "hue": 30}),
+        ),
+        flare(
+            "Emerald Glint",
+            json!({"x": 40, "y": 30, "size": 70, "brightness": 150, "rays": 16, "rayLength": 110, "streak": 50, "ghosts": 4, "halo": 30, "chroma": 40, "tint": 80, "hue": 140}),
+        ),
+        flare(
+            "Red Dwarf",
+            json!({"x": 65, "y": 60, "size": 220, "brightness": 100, "rays": 10, "rayLength": 60, "streak": 30, "ghosts": 7, "halo": 90, "chroma": 60, "tint": 90, "hue": 8}),
+        ),
+        flare(
+            "Twin Suns",
+            json!({"x": 30, "y": 30, "size": 120, "brightness": 110, "rays": 12, "rayLength": 90, "streak": 60, "ghosts": 12, "ghostSpread": 200, "halo": 60, "chroma": 50, "tint": 60, "hue": 25}),
+        ),
+        flare(
+            "Ice Spark",
+            json!({"x": 55, "y": 40, "size": 60, "brightness": 180, "rays": 32, "rayLength": 200, "streak": 80, "ghosts": 0, "halo": 10, "tint": 60, "hue": 200}),
+        ),
+    ]
 }
 
 /// The built-in looks, grouped as the Looks menu shows them.
@@ -471,12 +542,36 @@ pub fn looks() -> Vec<Look> {
         look("Print", "Posterized Pop", vec![fx("posterize", json!({"levels": 4, "strength": 100})), screen("clusterDot", 3, 5, 120, "Comic")]),
         look("Waves", "Sunset Horizon", vec![horizon, fx("glow", json!({"threshold": 60, "radius": 24, "strength": 140}))]),
         look("Waves", "Spiral Signal", vec![screen("waveSpiral", 3, 4, 140, "Vaporwave")]),
+        moving(
+            "reveal",
+            "Typing ASCII",
+            vec![
+                fx("characterScreen", json!({"cellSize": 10, "depth": 64, "revealOrder": "rows", "useSourceColor": false, "foreground": "#7dff9c", "background": "#020a04"})),
+                fx("glow", json!({"threshold": 55, "radius": 14, "strength": 110, "tint": 60, "hue": 140})),
+            ],
+        ),
+        moving(
+            "scan",
+            "Falling Snow",
+            vec![fx("particles", json!({"kind": "snow", "density": 60, "spacing": 30, "size": 4, "variation": 80, "brightness": 100, "tint": 10}))],
+        ),
+        moving(
+            "drift",
+            "Drifting Stars",
+            vec![
+                fx("particles", json!({"kind": "stars", "density": 70, "spacing": 20, "size": 3, "brightness": 200, "tint": 30, "hue": 215})),
+                fx("glow", json!({"threshold": 60, "radius": 12, "strength": 110, "tint": 40, "hue": 215})),
+            ],
+        ),
         look(
             "Waves",
             "Radial Pulse",
             vec![screen("waveRadial", 3, 4, 140, "Deep Sea"), fx("glow", json!({"threshold": 55, "radius": 30, "strength": 160, "hue": 185, "tint": 50}))],
         ),
     ]
+    .into_iter()
+    .chain(flare_library())
+    .collect()
 }
 
 /// `dither.presets.list`: every built-in palette, look, swatch and hue, for agents and scripts.
@@ -485,7 +580,7 @@ fn list(_: &mut Session, _: &Value) -> Result<Value> {
         .iter()
         .flat_map(|(group, list)| list.iter().map(move |(name, colors)| json!({"group": group, "name": name, "colors": colors})))
         .collect();
-    let looks: Vec<Value> = looks().into_iter().map(|l| json!({"group": l.group, "name": l.name, "stack": l.stack})).collect();
+    let looks: Vec<Value> = looks().into_iter().map(|l| json!({"group": l.group, "name": l.name, "stack": l.stack, "adds": l.adds})).collect();
     Ok(json!({
         "palettes": palettes,
         "looks": looks,
@@ -500,7 +595,7 @@ pub fn specs() -> Vec<CommandSpec> {
         label: "Dither Studio Presets",
         menu: &[],
         shortcut: None,
-        params: "{} (returns {palettes:[{group,name,colors}], looks:[{group,name,stack}], swatches:[{name,color}], hues:[{name,hue}]}; pass a look's stack as filter.ditherStudio's effects)",
+        params: "{} (returns {palettes:[{group,name,colors}], looks:[{group,name,stack,adds}], swatches:[{name,color}], hues:[{name,hue}]}; pass a look's stack as filter.ditherStudio's effects)",
         enabled: |_| Ok(()),
         run: list,
         journal: false,

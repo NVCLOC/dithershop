@@ -92,6 +92,11 @@ pub fn object_select(sampler: &dyn Sampler, canvas: Rect, rect: Rect, work_px: u
     if rect.width() < 2 || rect.height() < 2 {
         return None;
     }
+    if let Some(model) = super::ai::subject_model()
+        && let Ok(Some(region)) = super::ai::object_select(model.as_ref(), sampler, canvas, rect, &Interrupt::NONE)
+    {
+        return Some(region);
+    }
     let margin = ((rect.width().max(rect.height()) as f32 * 0.15).ceil() as i32).max(8);
     let window = rect.inflate(margin).intersect(&canvas);
     let step = super::scale_for(window, work_px);

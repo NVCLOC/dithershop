@@ -437,6 +437,17 @@ fn main() -> eframe::Result {
     #[cfg(not(target_os = "linux"))]
     let monitor = monitor_profile::detect_async();
     // Brush presets load in the background; the app attaches them when they arrive.
+    // Dithershop's release channel, when `update-repo.txt` in the settings folder names one
+    // (`owner/name`); otherwise the build's, or none.
+    if let Some(repo) = services::config_dir().and_then(|dir| std::fs::read_to_string(dir.join("update-repo.txt")).ok()) {
+        let _ = photocraft_engine::updates_cmds::set_repo(&repo);
+    }
+    // Dither Studio's saved looks (Looks ▸ My Looks and other collections).
+    if let Some(dir) = services::config_dir() {
+        photocraft_engine::gallery_cmds::dither_user_looks::set_dir(dir.join("looks"));
+    }
+    // Select Subject's learned model; downloaded models live beside the settings.
+    photocraft_engine::subject_ai::install(services::config_dir().map(|dir| dir.join("models")));
     let presets = services::presets_dir().map(photocraft_engine::preset_store::open_dir_async);
     let custom_titlebar = custom_titlebar(services::prefs_file().as_deref());
     let mut options = native_options(custom_titlebar);

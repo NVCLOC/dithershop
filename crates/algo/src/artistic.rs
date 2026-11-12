@@ -98,15 +98,15 @@ gallery! {
     DetailBoost = "detailBoost", "Detail Boost", "Dither", r#"{"radius":1..24=4,"strength":0..200=80}"#;
     InkBleed = "inkBleed", "Ink Bleed", "Dither", r#"{"threshold":0..100=48,"radius":1..24=4,"strength":0..100=75}"#;
     SignalTear = "signalTear", "Signal Tear", "Dither", r#"{"spacing":1..64=8,"distance":0..64=12,"strength":0..100=100,"seed":0..65535=1}"#;
-    ShapeScreen = "shapeScreen", "Shape Screen", "Dither", r#"{"cellSize":4..64=12,"seed":0..65535=1,"transparentBackground":bool,"bands":json,"background":json}"#;
-    CharacterScreen = "characterScreen", "Character Screen", "Dither", r#"{"cellSize":4..64=12,"depth":2..128=128,"offset":-128..128=0,"useSourceColor":bool,"transparentBackground":bool,"characters":json,"foreground":json,"background":json,"palette":json}"#;
+    ShapeScreen = "shapeScreen", "Shape Screen", "Dither", r#"{"cellSize":4..64=12,"seed":0..65535=1,"reveal":0..100=100,"revealOrder":"random|rows|center","transparentBackground":bool,"bands":json,"background":json}"#;
+    CharacterScreen = "characterScreen", "Character Screen", "Dither", r#"{"cellSize":4..64=12,"depth":2..128=128,"offset":-128..128=0,"reveal":0..100=100,"revealOrder":"random|rows|center","useSourceColor":bool,"transparentBackground":bool,"characters":json,"foreground":json,"background":json,"palette":json}"#;
     CharacterGlow = "characterGlow", "Character Glow", "Dither", r#"{"radius":1..24=4,"strength":0..200=85,"foreground":json}"#;
     Glow = "glow", "Glow", "Dither", r#"{"threshold":0..100=35,"radius":1..160=18,"strength":0..800=120,"octaves":1..3=3,"tint":0..100=0,"hue":0..360=215,"blend":"screen|add"}"#;
     LightOrbs = "lightOrbs", "Light Orbs", "Dither", r#"{"density":0..100=45,"spacing":16..400=60,"size":1..80=7,"variation":0..100=60,"glow":0..200=110,"spread":1..8=4,"threshold":0..100=35,"tint":0..100=70,"hue":0..360=215,"seed":0..65535=1}"#;
     LensFlare = "lensFlare", "Lens Flare", "Dither", r#"{"x":0..100=30,"y":0..100=30,"size":10..800=180,"brightness":0..300=100,"rays":0..32=12,"rayLength":0..200=100,"rotation":0..360=0,"streak":0..200=60,"ghosts":0..12=5,"ghostSpread":0..200=100,"halo":0..200=70,"chroma":0..100=40,"tint":0..100=50,"hue":0..360=200,"seed":0..65535=1,"palette":json}"#;
     Sky = "sky", "Sky", "Dither", r#"{"topHue":0..360=220,"bottomHue":0..360=30,"saturation":0..100=60,"horizon":0..100=65,"haze":0..100=40,"sunX":0..100=50,"sunY":0..100=62,"sunSize":0..400=40,"amount":0..100=100,"blend":"normal|screen|multiply","palette":json}"#;
     Aurora = "aurora", "Aurora", "Dither", r#"{"height":0..100=45,"spread":1..100=35,"waves":1..12=4,"phase":0..360=0,"intensity":0..300=120,"rays":0..100=60,"hue":0..360=140,"hue2":0..360=285,"seed":0..65535=1,"palette":json}"#;
-    Particles = "particles", "Particles", "Dither", r#"{"kind":"sparkle|bokeh|snow|dust|stars","density":0..100=35,"spacing":8..200=48,"size":1..60=5,"variation":0..100=70,"brightness":0..300=120,"tint":0..100=40,"hue":0..360=200,"seed":0..65535=1,"palette":json}"#;
+    Particles = "particles", "Particles", "Dither", r#"{"kind":"sparkle|bokeh|snow|dust|stars","density":0..100=35,"spacing":8..200=48,"size":1..60=5,"variation":0..100=70,"brightness":0..300=120,"tint":0..100=40,"hue":0..360=200,"seed":0..65535=1,"offsetX":-2000..2000=0,"offsetY":-2000..2000=0,"palette":json}"#;
     PixelSort = "pixelSort", "Pixel Sort", "Dither", r#"{"threshold":0..100=45,"length":4..512=120,"direction":"horizontal|vertical","order":"bright|dark","strength":0..100=100}"#;
     Pixelate = "pixelate", "Pixelate", "Dither", r#"{"cellSize":2..128=12,"mix":0..100=100}"#;
     Posterize = "posterize", "Posterize", "Dither", r#"{"levels":2..32=5,"strength":0..100=100}"#;

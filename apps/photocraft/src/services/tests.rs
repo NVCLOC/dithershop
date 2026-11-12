@@ -219,8 +219,10 @@ fn open_filters_keep_literal_extensions_on_windows_and_macos() {
 #[test]
 fn native_services_provide_update_transport() {
     let services = native(None);
-    assert!(services.check_updates.is_some());
-    assert!(services.last_update.is_some());
+    // Dithershop checks only a configured release repository (`updates_cmds::repo`).
+    assert_eq!(services.check_updates.is_some(), photocraft_engine::updates_cmds::repo().is_some());
+    // Dithershop never runs the shared self-updater, so there are no install records to read.
+    assert!(services.last_update.is_none());
 }
 
 #[test]

@@ -5,16 +5,17 @@
   <id>ai.storyteller.photocraft</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT OR Apache-2.0</project_license>
-  <name>PhotoCraft</name>
-  <summary>Edit photos and layered PSD documents</summary>
+  <name>Dithershop</name>
+  <summary>Dither, glow and edit images for posters</summary>
   <developer id="ai.storyteller">
-    <name>Learning Machines LLC</name>
+    <name>Dithershop contributors</name>
   </developer>
   <description>
     <p>
-      PhotoCraft is an open-source, native image editor with the familiar menus,
-      shortcuts, panels and tools professionals expect: layers, masks, adjustment
-      layers, layer styles, type and brushes.
+      Dithershop is a native image editor for dithered, glowing poster art: a Dither
+      Studio with dozens of screens, palettes and light effects, on top of a full layered
+      editor (a fork of the open-source PhotoCraft) with masks, adjustment layers, layer
+      styles, type and brushes.
     </p>
     <ul>
       <li>Open, edit and save layered PSD and PSB files</li>
@@ -25,11 +26,6 @@
   </description>
   <launchable type="desktop-id">ai.storyteller.photocraft.desktop</launchable>
   <icon type="stock">ai.storyteller.photocraft</icon>
-  <!-- Only url types known to appstream 0.15 (Ubuntu 22.04, where CI validates): no vcs-browser. -->
-  <url type="homepage">https://getartcraft.com/apps/photocraft</url>
-  <url type="bugtracker">https://github.com/storytold/photocraft/issues</url>
-  <url type="help">https://github.com/storytold/photocraft</url>
-  <url type="contact">https://discord.gg/artcraft</url>
   <categories>
     <category>Graphics</category>
     <category>RasterGraphics</category>
